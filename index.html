@@ -1191,34 +1191,19 @@ async function googleSignIn(){
 }
 function signIn(){
  dialog('Sync across devices');
- const google=el('button','Sign in with Google');
- google.type='button';google.hidden=true;
- $('fields').append(el('p','Use Weekbook on this device without an account, or sign in to sync across devices.'),google,
-   el('p','Email links are currently available to project team members only.'));
- const email=field('Email',input('email',''));email.required=true;email.autocomplete='email';
- const note=el('p');note.setAttribute('role','status');$('fields').append(note);
- const save=$('save');save.textContent='Send sign-in link';
- request('/auth/v1/settings').then(settings=>{google.hidden=settings?.external?.google!==true}).catch(()=>{});
- google.onclick=async()=>{
+ $('save').hidden=true;
+ const note=el('p','Keep using Weekbook without an account and your planner will be saved on this device only.','muted');
+ note.setAttribute('role','status');
+ const google=btn('Sign in with Google',async()=>{
+   google.disabled=true;
    try{await googleSignIn()}
-   catch{note.textContent='Google sign-in could not start. Allow browser storage and try again.'}
- };
- save.onclick=async()=>{
-   if(!email.reportValidity())return;
-   const address=email.value.trim().toLowerCase();
-   save.disabled=true;
-   try{
-     localStorage.setItem(pendingKey,address);
-     await request('/auth/v1/otp',null,{email:address,create_user:true});
-     note.textContent='Check your email and open the link in this browser on this device.';
-     email.disabled=true
-   }catch(error){
-     note.textContent=error.status===429?'Email limit reached. Try again later.':'Could not send the link. Use a Supabase project member email and check your connection.';
-     if(note.isConnected)save.disabled=false
+   catch{
+     google.disabled=false;
+     note.textContent='Google sign-in could not start. Allow browser storage and try again.'
    }
- };
- email.onkeydown=ev=>{if(ev.key==='Enter')save.click()};
- email.focus()
+ },'primary');
+ $('fields').append(el('p','Sign in to access your calendar and tasks across all your devices.'),google,note);
+ google.focus()
 }
 async function finishSignIn(){
  try{
@@ -1416,7 +1401,7 @@ const actionHints={
  'Remove':'Remove this time row when you save','Copy last week’s times':'Use the previous week’s time rows as a starting point',
  'Save':'Apply your changes','Cancel':'Close without applying changes','OK':'Apply this colour',
  'Print':'Open the print preview with these settings','Choose file':'Select a downloaded Weekbook HTML file',
- 'Sync now':'Check for changes across devices','Send sign-in link':'Email a link to sign in on this device',
+ 'Sync now':'Check for changes across devices',
  'Sign in with Google':'Continue to Google to choose your account',
  'Clear week':'Confirm removal of blocks from the displayed week','Clear calendar':'Confirm removal of calendar blocks across all weeks',
  'Clear task list':'Confirm removal of tasks and completion history',
