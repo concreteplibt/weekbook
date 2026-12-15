@@ -215,6 +215,12 @@ dialog>.dialog-close{position:absolute;right:10px;top:10px;padding:0;width:32px;
 @media screen and (max-width:800px){
  header .tools{justify-content:flex-start}
 }
+#account[data-state]{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#account[data-state]::before{content:"";width:9px;height:9px;border-radius:50%;background:#21854a}
+html[data-mode=dark] #account[data-state]::before{background:#8fddaa}
+html #account[data-state="pending"]::before,html[data-mode] #account[data-state="pending"]::before{background:#cf9239}
+#account[data-state] small{font-size:.82em;color:inherit}
+.login-issue{border-left:3px solid #cf9239;padding-left:12px}
 </style></head><body>
 <header><strong><i class="mark"></i>Weekbook <button id="syncPlanner" type="button" title="Sync calendar" aria-label="Sync calendar">⟳</button></strong><div class="tools"><label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette <select id="palette"><option value="forest">Forest</option><option value="graphite">Graphite</option><option value="slate">Slate blue</option><option value="plum">Plum</option></select></label><label title="Change the height of the calendar rows without changing your schedule">Zoom <select id="weekZoom" aria-label="Calendar zoom"><option value="fit">Fit week</option><option value="50">50%</option><option value="65">65%</option><option value="75">75%</option><option value="90">90%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="transfer">Download copy</button><button id="account" hidden>Sign in</button><button id="upgrade">Update a file</button><input id="copyFile" hidden type="file" accept=".html,.htm"></div><small id="status" role="status">Saved on this device</small></header>
 <main><div class="toolbar"><div><h1 id="title"></h1><span id="year" class="muted"></span></div><div class="tools"><button id="today">This week</button><button id="prev" aria-label="Previous week">Previous</button><button id="next" aria-label="Next week">Next</button><button id="undo" disabled>Undo</button><button id="edit">Edit times</button><button id="clearWeek">Clear week</button><button id="clearAll">Clear all</button><button id="print" class="primary">Print</button></div></div>
@@ -268,7 +274,7 @@ let session=null,cloudCache=null,syncTimer,syncBusy=false,applying=false;
 let writable=true,firstVisit=!portable;
 const callback=new URLSearchParams(hosted?location.hash.slice(1):'');
 const oauthKey=key+'.googlePKCE',query=new URLSearchParams(hosted?location.search:'');
-const signingIn=callback.has('access_token')||callback.has('error')||query.has('code')||query.has('error');
+const signingIn=[callback,query].some(params=>['access_token','error','error_code','code'].some(k=>params.has(k)));
 if(signingIn)history.replaceState(null,'',location.pathname);
 function cacheKey(){return key+'.private.'+session.user.id}
 try{
@@ -1176,7 +1182,7 @@ async function request(path,token,body,method=body?'POST':'GET'){
  const result=await response.json().catch(()=>null);
  if(!response.ok){
    const error=new Error(result?.msg||result?.message||result?.error_description||'Request failed');
-   error.status=response.status;throw error
+   error.status=response.status;error.code=result?.error_code;throw error
  }
  return result
 }
@@ -1189,9 +1195,12 @@ async function googleSignIn(){
    code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'});
  location.assign(syncUrl+'/auth/v1/authorize?'+params)
 }
-function signIn(){
- dialog('Sync across devices');
+function signIn(issue){
+ dialog(issue?'Sign-in interrupted':'Sync across devices');
  $('save').hidden=true;
+ if(issue){
+   const detail=el('p',issue,'login-issue');detail.setAttribute('role','alert');$('fields').append(detail)
+ }
  const note=el('p','Keep using Weekbook without an account and your planner will be saved on this device only.','muted');
  note.setAttribute('role','status');
  const google=btn('Sign in with Google',async()=>{
@@ -1202,30 +1211,75 @@ function signIn(){
      note.textContent='Google sign-in could not start. Allow browser storage and try again.'
    }
  },'primary');
- $('fields').append(el('p','Sign in to access your calendar and tasks across all your devices.'),google,note);
+ if(!issue)$('fields').append(el('p','Sign in to access your calendar and tasks across all your devices.'));
+ $('fields').append(google,note);
  google.focus()
 }
+function loginProblem(reason){
+ syncMessage('Not signed in');
+ signIn(reason)
+}
+function providerProblem(){
+ // Callback messages can contain private details. Only show fixed explanations.
+ const get=k=>query.get(k)||callback.get(k)||'';
+ const problem=['error','error_code','error_description'].map(get).join(' ');
+ if(/invalid_client|client secret/i.test(problem))return 'Google rejected the app credentials. The Weekbook administrator needs to check the Google client ID and secret in Supabase.';
+ if(/database error/i.test(problem))return 'Supabase could not save the account. The Weekbook administrator needs to check the database logs.';
+ if(/exchange external code|oauth_exchange|oauth_provider_error/i.test(problem))return 'Supabase could not complete the exchange with Google. Try again once. If it repeats, the administrator should check the Auth logs.';
+ if(/access_denied|user_cancel/i.test(problem))return 'Google sign-in was cancelled or access was denied.';
+ if(/signup_disabled/i.test(problem))return 'New accounts are currently disabled.';
+ if(/flow_state|bad_oauth_state|expired/i.test(problem))return 'The sign-in request expired. Start again here and finish in the same tab.';
+ return 'The sign-in service returned an error before Weekbook received a session. If it repeats, check the Supabase Auth logs.'
+}
 async function finishSignIn(){
+ let stage='storage';
  try{
-   if(session||localStorage.getItem(authKey)||query.has('error')||callback.has('error'))throw Error();
-   const google=query.has('code');
-   let token=callback.get('access_token'),refresh=callback.get('refresh_token'),ttl=callback.get('expires_in');
-   if(google){
+   if(session)return;
+   if(localStorage.getItem(authKey)){location.reload();return}
+   if([query,callback].some(p=>p.has('error')||p.has('error_code')))return loginProblem(providerProblem());
+   syncMessage('Finishing sign-in…');
+   $('account').disabled=$('syncPlanner').disabled=true;
+   const code=query.get('code')||callback.get('code');
+   let token,refresh,ttl,user;
+   if(code){
      const pending=JSON.parse(sessionStorage.getItem(oauthKey)||'null');
      sessionStorage.removeItem(oauthKey);
-     if(!pending?.verifier||!(pending.expires>Date.now()))throw Error();
+     if(!pending?.verifier)return loginProblem('This tab has no matching sign-in request. Start again here, allow site storage and finish in this tab.');
+     if(!(pending.expires>Date.now()))return loginProblem('The sign-in request expired. Please start again in this tab.');
+     stage='exchange';
      const result=await request('/auth/v1/token?grant_type=pkce',null,
-       {auth_code:query.get('code'),code_verifier:pending.verifier});
-     token=result.access_token;refresh=result.refresh_token;ttl=result.expires_in
+       {auth_code:code,code_verifier:pending.verifier});
+     token=result.access_token;refresh=result.refresh_token;ttl=result.expires_in;
+     user=result.user
+   }else{
+     // Accept only previously requested email links on this device.
+     if(!localStorage.getItem(pendingKey))return loginProblem('No matching sign-in request was found. Please use Google to sign in again.');
+     token=callback.get('access_token');refresh=callback.get('refresh_token');ttl=callback.get('expires_in')
    }
-   if(!token||!refresh)throw Error();
-   const user=await request('/auth/v1/user',token);
-   if(!user.id||!user.email||localStorage.getItem(authKey)||(!google&&user.email.toLowerCase()!==localStorage.getItem(pendingKey)))throw Error();
+   if(!token||!refresh)return loginProblem('The sign-in service returned an incomplete session. Please try again.');
+   stage='profile';
+   if(!user?.id||!user.email)user=await request('/auth/v1/user',token);
+   if(!user?.id||!user.email||(!code&&user.email.toLowerCase()!==localStorage.getItem(pendingKey)))return loginProblem('Weekbook could not verify the account. Try signing in with Google again.');
+   stage='storage';
+   if(localStorage.getItem(authKey)){location.reload();return}
    const expires_at=Math.floor(Date.now()/1000)+Number(ttl||3600);
    localStorage.setItem(authKey,JSON.stringify({user:{id:user.id,email:user.email},access_token:token,refresh_token:refresh,expires_at}));
    localStorage.removeItem(pendingKey);
    location.reload()
- }catch{syncMessage('Sign-in did not finish. Try signing in again in this browser.')}
+ }catch(error){
+   if(stage==='storage')loginProblem('Weekbook could not access browser storage. Allow site data for Weekbook and try again.');
+   else if(!error.status)loginProblem('Weekbook could not reach Supabase. Check your connection and try again.');
+   else if(error.status===429)loginProblem('Too many attempts. Please wait a few minutes before signing in again.');
+   else if(stage==='exchange')loginProblem('Supabase rejected the one-time sign-in code (HTTP '+error.status+'). Start again in this tab without using the Back button.');
+   else loginProblem('Weekbook could not load the signed-in account (HTTP '+error.status+'). Try again.')
+ }finally{$('account').disabled=$('syncPlanner').disabled=false}
+}
+function showAccountState(verified){
+ const button=$('account');
+ button.dataset.state=verified?'active':'pending';
+ const state=verified?'Signed in':'Check sign-in';
+ button.replaceChildren(document.createTextNode('My account'),el('small',state));
+ button.title=state+' · View account, sync or sign out'
 }
 async function tokenForSync(){
  const refresh=async()=>{
@@ -1252,7 +1306,7 @@ function scheduleSync(){
 }
 function accountDialog(){
  if(!session){signIn();return}
- dialog('Your Weekbook');
+ dialog('My account');
  $('fields').append(el('p',session.user.email),el('p',$('status').textContent));
  $('save').textContent='Sync now';$('save').onclick=()=>{$('modal').close();syncPlanner(true)};
  const signOut=btn('Sign out',async()=>{
@@ -1301,6 +1355,7 @@ async function syncPlanner(manual){
    const token=await tokenForSync(),uid=session.user.id;
    const path='/rest/v1/weekbook_planners',filter='?user_id=eq.'+encodeURIComponent(uid);
    const [remote]=await request(path+filter+'&select=revision,planner',token);
+   showAccountState(true);
    if(document.querySelector('dialog[open]')||drag||pickedBlocks.size||$('entry').value.trim()){syncMessage('Finish editing to sync');return}
    if(remote&&(!cloudCache||remote.revision!==cloudCache.revision)){
      if(!cloudCache&&savedState!==beforeRequest){syncMessage('Local edits saved · click Sync to load your account');return}
@@ -1334,6 +1389,7 @@ async function syncPlanner(manual){
    syncMessage('Synced · '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))
  }catch(error){
    if(error.status===401||error.status===400){
+     showAccountState(false);
      syncMessage('Session expired · sign out and sign in again')
    }else syncMessage('Sync paused · changes kept on this device')
  }finally{syncBusy=false}
@@ -1457,7 +1513,7 @@ const existingGroups=data.groupOrder||[...baseCategories,...(data.customGroups||
 let readyForFirstSave=false;
 $('account').hidden=!hosted;
 $('syncPlanner').hidden=!hosted;
-$('account').textContent=session?'Account':'Sign in';
+if(session)showAccountState(session.expires_at*1000>Date.now());
 $('account').onclick=accountDialog;
 if(hosted)$('upgrade').textContent='Import or update';
 applying=!!session;
