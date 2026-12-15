@@ -157,8 +157,66 @@ dialog>.dialog-close{position:absolute;right:10px;top:10px;padding:0;width:32px;
 #body .split .block-actions label{right:0}
 .task-times{display:flex;flex-wrap:wrap;column-gap:1rem}
 .task-times label{margin:0}
+
+@media screen{
+ .live-time{display:none!important}
+ .timed-frame{min-height:min(15px,var(--room))}
+ .sheet table{--slot:var(--screen-slot,76px);zoom:var(--table-scale,1)}
+ .sheet #body th.time{padding:3px 5px 0 8px;white-space:nowrap}
+ #body .timed{align-content:safe center}
+ header strong,header label{white-space:nowrap}
+ header{flex-wrap:wrap;gap:8px}
+ header .tools{justify-content:center}
+ @container (max-height:46px){
+   #body .timed:has(.grip-start){padding-block:1px;font-size:13px;line-height:1.05}
+   #body .timed small{font-size:11px}
+ }
+ @container (max-width:130px) and (max-height:50px){
+   #body .timed:has(.grip-start){font-size:12px;padding-inline:3px}
+ }
+ @container (min-height:31px) and (max-height:46px){
+   #body .timed .short-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ }
+ @container (max-height:38px){
+   #body .timed small.live-time{display:block!important}
+   #body .timed small:not(.live-time){display:none}
+ }
+ @container (max-width:100px) and (max-height:60px){
+   #body .timed:has(.grip-start){font-size:11px;line-height:1;padding:0 3px}
+   #body .timed small{font-size:10px}
+ }
+ @container (max-height:30px){
+   #body .timed:has(.grip-start){white-space:nowrap;text-overflow:ellipsis;font-size:12px;padding-inline:3px}
+ }
+ @container (max-height:25px){
+   #body .timed:has(.grip-start){padding-block:0;font-size:11px}
+   #body .timed small.live-time{display:inline!important;margin-right:3px}
+ }
+ html.fit-week header,html.fit-week main{padding-block:10px}
+ .fit-week .toolbar{margin:0 0 12px}
+ .fit-week .toolbar h1{font-size:clamp(25px,2.55vw,39px);margin:0}
+ .fit-week .tools{gap:6px;font-size:.9rem}
+ .fit-week .tools :is(button,select){padding:6px 9px}
+ .fit-week #head th{padding-block:7px}
+ .fit-week #head b{display:inline;margin-left:6px;font-size:1.35em}
+ .fit-week #tip{margin:7px 0 0;font-size:.8rem}
+}
+@media screen and (max-width:1150px){
+ .fit-week header,.fit-week .toolbar{padding-inline:0;gap:6px}
+ html.fit-week header{padding-inline:3vw}
+ .fit-week .tools{font-size:.83rem;gap:4px}
+ .fit-week .tools :is(button,select){padding:5px 7px}
+ .fit-week header strong{font-size:22px}
+ .fit-week #status{font-size:.76rem}
+ .fit-week #inbox{padding:10px}
+ .fit-week .inbox-heading h2{font-size:20px}
+ .fit-week #toggleCapture{padding:5px 7px;font-size:.85rem}
+}
+@media screen and (max-width:800px){
+ header .tools{justify-content:flex-start}
+}
 </style></head><body>
-<header><strong><i class="mark"></i>Weekbook <button id="syncPlanner" type="button" title="Sync calendar" aria-label="Sync calendar">⟳</button></strong><div class="tools"><label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette <select id="palette"><option value="forest">Forest</option><option value="graphite">Graphite</option><option value="slate">Slate blue</option><option value="plum">Plum</option></select></label><button id="transfer">Download copy</button><button id="upgrade">Upgrade a copy</button><input id="copyFile" hidden type="file" accept=".html,.htm"></div><small id="status" role="status">Saved on this device</small></header>
+<header><strong><i class="mark"></i>Weekbook <button id="syncPlanner" type="button" title="Sync calendar" aria-label="Sync calendar">⟳</button></strong><div class="tools"><label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette <select id="palette"><option value="forest">Forest</option><option value="graphite">Graphite</option><option value="slate">Slate blue</option><option value="plum">Plum</option></select></label><label title="Change the height of the calendar rows without changing your schedule">Zoom <select id="weekZoom" aria-label="Calendar zoom"><option value="fit">Fit week</option><option value="50">50%</option><option value="65">65%</option><option value="75">75%</option><option value="90">90%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="transfer">Download copy</button><button id="account" hidden>Sign in</button><button id="upgrade">Update a file</button><input id="copyFile" hidden type="file" accept=".html,.htm"></div><small id="status" role="status">Saved on this device</small></header>
 <main><div class="toolbar"><div><h1 id="title"></h1><span id="year" class="muted"></span></div><div class="tools"><button id="today">This week</button><button id="prev" aria-label="Previous week">Previous</button><button id="next" aria-label="Next week">Next</button><button id="undo" disabled>Undo</button><button id="edit">Edit times</button><button id="clearWeek">Clear week</button><button id="clearAll">Clear all</button><button id="print" class="primary">Print</button></div></div>
 <div class="phone"><label>Day <select id="day"></select></label></div>
 <div class="layout"><aside id="inbox"><div class="inbox-heading"><h2>Task list</h2><button type="button" id="toggleCapture" aria-expanded="false" aria-controls="capture">+ Add task</button></div><form id="capture" hidden><textarea id="entry" rows="2" placeholder="Add a task or paste a list…" aria-label="New tasks"></textarea><label class="new-group">Group <select id="newGroup"></select></label><label class="new-group">Priority <select id="newPriority"></select></label><button class="primary">Add to list</button></form><label class="grouping"><input type="checkbox" id="grouped"> Group by type</label><div class="task-scroll" role="region" aria-label="Tasks" tabindex="0"><div id="pool"></div><details id="completed"><summary>Completed</summary><div id="archive"></div></details></div></aside><section><div class="sheet"><table aria-label="Weekly schedule"><thead id="head"></thead><tbody id="body"></tbody></table></div><p class="muted" id="tip" aria-live="polite"></p></section></div></main>
@@ -202,8 +260,25 @@ const baseCategories=['One-off tasks','Daily habits','Recurring tasks'];
 let categories=[...baseCategories];
 const portable=document.getElementById('portable-data');
 if(portable)data=JSON.parse(portable.textContent);
+const syncUrl='https://pnfqteyjdhjmlascdcqi.supabase.co';
+const publicKey='sb_publishable_oHqTEpZ9WMwvyYFx9i9uHw_hS6dZ4yU';
+const hosted=location.origin==='https://concreteplibt.github.io'&&location.pathname.startsWith('/weekbook/')&&!portable;
+const authKey=key+'.account',pendingKey=key+'.pendingEmail';
+let session=null,cloudCache=null,syncTimer,syncBusy=false,applying=false;
 let writable=true,firstVisit=!portable;
-try{const raw=localStorage.getItem(key);if(raw){data=JSON.parse(raw);firstVisit=false}}catch{writable=false;$('status').textContent='Storage unavailable · edits are temporary'}
+const callback=new URLSearchParams(hosted?location.hash.slice(1):'');
+const oauthKey=key+'.googlePKCE',query=new URLSearchParams(hosted?location.search:'');
+const signingIn=callback.has('access_token')||callback.has('error')||query.has('code')||query.has('error');
+if(signingIn)history.replaceState(null,'',location.pathname);
+function cacheKey(){return key+'.private.'+session.user.id}
+try{
+ if(hosted)session=JSON.parse(localStorage.getItem(authKey)||'null');
+ if(session)cloudCache=JSON.parse(localStorage.getItem(cacheKey())||'null');
+ const raw=localStorage.getItem(key);
+ if(cloudCache)data=structuredClone(cloudCache.planner);
+ else if(raw)data=JSON.parse(raw);
+ firstVisit=firstVisit&&!raw&&!session&&!signingIn
+}catch{writable=false;$('status').textContent='Storage unavailable · edits are temporary'}
 const media=matchMedia('(prefers-color-scheme: dark)');
 function appearance(){const palette=$('palette');
  palette.value=data.palette||'forest';if(!palette.value)palette.value='forest';
@@ -214,7 +289,25 @@ media.addEventListener('change',appearance);$('theme').onchange=()=>{data.theme=
 $('grouped').onchange=()=>{data.grouped=$('grouped').checked;commit()};
 const originalMarkup=document.documentElement.cloneNode(true);
 $('transfer').onclick=()=>downloadPlanner(data);
-$('upgrade').onclick=()=>$('copyFile').click();
+let importing=false;
+function chooseImport(){
+ importing=true;
+ $('copyFile').click()
+}
+$('upgrade').onclick=()=>{
+ if(!hosted){
+   dialog('Update a Weekbook file');
+   $('fields').append(el('p','Choose an older HTML file saved with Download copy. Weekbook will download a new file with the same tasks and calendar using this version of the app. Your original file and current planner stay unchanged.'));
+   $('save').textContent='Choose file';
+   $('save').onclick=()=>{$('modal').close();importing=false;$('copyFile').click()};return
+ }
+ dialog('Import or update a file');
+ $('fields').append(el('p','Update a file to download a new HTML copy with the latest features and the tasks and calendar saved in that file. Your current planner stays unchanged.'));
+ $('fields').append(btn('Update a file',()=>{$('modal').close();importing=false;$('copyFile').click()}));
+ $('fields').append(el('p','Import a copy to replace your current planner with the contents of a saved Weekbook file. You can review the task and block counts before confirming.'));
+ $('save').textContent='Import a copy';
+ $('save').onclick=()=>{$('modal').close();chooseImport()}
+};
 $('copyFile').onchange=async ev=>{
  const file=ev.target.files[0];
  ev.target.value='';
@@ -234,8 +327,25 @@ $('copyFile').onchange=async ev=>{
    if(!planner.groupOrder&&html.includes("const baseCategories="+"['One-off tasks','Creative projects'")){
      planner.groupOrder=[...new Set(['One-off tasks','Creative projects','Daily habits','Recurring tasks',...(planner.customGroups||[]),...planner.tasks.map(t=>t.category).filter(Boolean)])]
    }
+   if(importing){
+     if(!writable||syncBusy){alert('Wait for sync to finish and check browser storage before importing.');return}
+     if(session&&!cloudCache&&!readyForFirstSave){alert('Click Sync to check your online planner before importing.');return}
+     if(!validPlanner(planner)||!planner.events.every(e=>typeof e.date==='string'&&typeof e.title==='string')||
+       !planner.tasks.every(t=>typeof t.title==='string')||!planner.rules.every(r=>Array.isArray(r.days)&&Array.isArray(r.skip)))throw Error();
+     const destination=session?'your signed-in planner on all devices':'this browser’s local planner';
+     if(!confirm('Replace '+destination+' with '+planner.tasks.length+' tasks, '+planner.events.length+' blocks and '+planner.rules.length+' repeating schedules? A backup of the current planner will download first.'))return;
+     downloadPlanner(data);
+     const previous=data;
+     try{
+       data=planner;render();
+     }catch(error){data=previous;render();throw error}
+     if(session&&!cloudCache)cloudWrite(0,true);
+     selected=null;blockClipboard=null;commit();
+     if(session)syncPlanner(true);else syncMessage('Imported · saved on this device');
+     return
+   }
    downloadPlanner(planner);
-   $('status').textContent='Open the newly downloaded Weekbook to use your upgraded copy.';
+   $('status').textContent='Open the new file in your Downloads folder to use the updated Weekbook.';
  }catch{
    alert('Choose a Weekbook created with Download copy. Open your planner and download a fresh copy first.')
  }
@@ -281,13 +391,16 @@ function commit(){
  savedState=current;savedCut=blockClipboard?.cut?blockClipboard:null;
  $('undo').disabled=!undoStack.length;
  try{
-   if(writable)localStorage.setItem(key,current);
-   scheduleSync()
+   if(writable)persistPlanner(current)
  }catch{writable=false;$('status').textContent='Storage unavailable · edits are temporary'}
  render()
 }
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n}
-function btn(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+function btn(text,fn,cls){
+ const b=el('button',text,cls);b.type='button';b.onclick=fn;
+ if(!b.classList.contains('block')&&Object.hasOwn(actionHints,text))b.title=actionHints[text];
+ return b
+}
 function ruleOccurs(r,d){return d>=r.from&&(!r.until||d<=r.until)&&r.days.includes(dow(d))&&(!r.stopDays?.[dow(d)]||d<r.stopDays[dow(d)])&&!r.skip.includes(d)}
 function forDate(date){return [...data.events.filter(e=>e.date===date),...data.rules.filter(r=>ruleOccurs(r,date)).map(r=>({...r,rule:r.id,date}))]}
 function allEvents(){return days.flatMap((_,i)=>forDate(shift(week,i)))}
@@ -514,12 +627,20 @@ $('body').replaceChildren(...labels.map(time=>{
  if(type!=='dinner')labelColour(block,e.category||linked(e)?.category||(e.task?categories[0]:null));
  const priority=blockPriority(e);
  if(priority){block.dataset.priority=priority;block.prepend(el('strong',priority===2?'!!':'!','priority-mark'),document.createTextNode(' '))}
+ if(time>=0){
+   const title=el('span',undefined,'short-title');
+   title.append(...block.childNodes);block.append(title)
+ }
  const finishTime=e.end??(time>=0?axis.edges[axis.starts.indexOf(time)+1]:null);
  renderCaptions(block,e,e.time,finishTime);
  block.title=[e.title,priority===2?'Super high priority':priority?'High priority':'',hoverRange(e.time,finishTime),blockTypeLabel(e),e.location].filter(Boolean).join(' · ');
  block.setAttribute('aria-label',block.title);blockEvents.set(block,e);
  if(time>=0){block.classList.add('timed');frame.classList.add('timed-frame');frame.style.position='absolute';frame.style.top='calc(var(--slot) * '+p.offset+' + 1px)';
  frame.style.height='max(3px, calc(var(--slot) * '+p.span+' - 2px))';
+ // Give short labels room only where no following block would be covered.
+ const next=lanes[i].find(q=>q.event.time>e.time&&(q.columns!==p.columns||q.column===p.column));
+ const room=(next?axis.position(next.event.time):axis.starts.length)-axis.position(e.time);
+ frame.style.setProperty('--room','calc(var(--slot) * '+room+' - 2px)');
  frame.classList.toggle('split',p.columns>1);
  frame.style.left='calc('+100*p.column/p.columns+'% + 2px)';frame.style.width='calc('+100/p.columns+'% - 4px)'}
  startDrag(block,{event:e});
@@ -579,7 +700,8 @@ for(const {t,e,log} of finished){
 }
 $('completed').querySelector('summary').textContent='Completed ('+finished.length+')';
 $('completed').hidden=false;
-$('tip').textContent=selected?'Choose a time slot to place your task. ':'Click a slot to add a block. Ctrl or Shift-click blocks to move or resize them together. Esc clears the selection.';if(selected)$('tip').append(btn('Cancel',()=>{selected=null;render()}))}
+$('tip').textContent=selected?'Choose a time slot to place your task. ':'Click a slot to add a block. Ctrl or Shift-click blocks to move or resize them together. Esc clears the selection.';if(selected)$('tip').append(btn('Cancel',()=>{selected=null;render()}));
+layoutWeek()}
 
 function removeListTask(task){
  for(const block of [...data.events,...data.rules]){
@@ -593,7 +715,7 @@ function removeListTask(task){
 function taskRow(t,parent){
  const line=el('div',undefined,'item'),check=input('checkbox','');check.checked=!!t.done;
  check.setAttribute('aria-label','Complete '+t.title);check.onchange=()=>{if(check.checked&&!oneOff(t)){const log={id:id(),title:t.title,task:t.id,description:t.description??'',category:t.category};stamp(log,true);(data.completionLog??=[]).push(log)}else stamp(t,check.checked);commit()};
- const name=btn(t.title,()=>taskEditor(t));if(t.priority){line.dataset.priority=t.priority;const mark=el('strong',t.priority===2?'!!':'!','priority-mark');mark.setAttribute('aria-label',t.priority===2?'Super high priority':'High priority');name.prepend(mark,document.createTextNode(' '))}if(t.deadline&&!t.done)name.append(el('small','Due '+new Date(t.deadline+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})));if(t.done)name.append(el('small',whenDone(t)));labelColour(line,t.category||categories[0]);const detail=t.done?(t.completionDetails?.description??t.description):t.category===recurringGroup()?t.description:'';if(detail)name.append(el('small',detail));line.append(check,name);
+ const name=btn(t.title,()=>taskEditor(t));name.title='Click to edit, drag to schedule or right-click for more options';if(t.priority){line.dataset.priority=t.priority;const mark=el('strong',t.priority===2?'!!':'!','priority-mark');mark.setAttribute('aria-label',t.priority===2?'Super high priority':'High priority');name.prepend(mark,document.createTextNode(' '))}if(t.deadline&&!t.done)name.append(el('small','Due '+new Date(t.deadline+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})));if(t.done)name.append(el('small',whenDone(t)));labelColour(line,t.category||categories[0]);const detail=t.done?(t.completionDetails?.description??t.description):t.category===recurringGroup()?t.description:'';if(detail)name.append(el('small',detail));line.append(check,name);
  if(!t.done){
    startDrag(line,{task:t.id});
    line.oncontextmenu=ev=>{
@@ -645,7 +767,8 @@ function renderCaptions(block,e,start,end,edge){
  if(start>=0&&(e.includeStart||(edge==='start'&&!description.includes('{start}'))))
    block.prepend(el('small','Starts at '+clock(start)));
  if(end!=null&&(e.includeEnd||edge==='end')&&!description.includes('{end}'))block.append(el('small','until '+clock(end)));
- if(description)block.append(el('small',captionOf({...e,time:start},end)))
+ if(description)block.append(el('small',captionOf({...e,time:start},end)));
+ if(edge){const line=el('small',edge==='start'?'Starts at '+clock(start):'until '+clock(end),'live-time');block.prepend(line)}
 }
 function captionOf(e,end){
  return (e.description??'').replaceAll('{end}',end==null?'':clock(end)).replaceAll('{start}',e.time<0?'':clock(e.time))
@@ -716,6 +839,8 @@ function resizeBlock(ev,e,b,axis,edge){
  });
  const rows=Array.from($('body').rows).filter(r=>Number(r.dataset.minute)>=0);
  const startEdge=edge==='start',origin=startEdge?e.time:endMinute(e,axis);
+ const rowHeight=rows[0].getBoundingClientRect().height;
+ const pointerOffset=ev.clientY-(rows[0].getBoundingClientRect().top+axis.position(origin)*rowHeight);
  const minDelta=Math.max(...frames.map(({event,end})=>startEdge?axis.starts[0]-event.time:event.time+1-end));
  const maxDelta=Math.min(...frames.map(({event,end})=>startEdge?end-event.time-1:1439-end));
  let delta=0;
@@ -731,9 +856,10 @@ function resizeBlock(ev,e,b,axis,edge){
  preview();
  function move(v){
    if(v.pointerId!==ev.pointerId)return;
-   let i=rows.findIndex(row=>v.clientY<row.getBoundingClientRect().bottom);
+   const y=v.clientY-pointerOffset;
+   let i=rows.findIndex(row=>y<row.getBoundingClientRect().bottom);
    if(i<0)i=rows.length-1;
-   const box=rows[i].getBoundingClientRect(),fraction=Math.max(0,Math.min(1,(v.clientY-box.top)/box.height));
+   const box=rows[i].getBoundingClientRect(),fraction=Math.max(0,Math.min(1,(y-box.top)/box.height));
    const minute=axis.edges[i]+fraction*(axis.edges[i+1]-axis.edges[i]);
    const snap=Math.round(minute/15)*15;
    const lower=Math.ceil((origin+minDelta)/15)*15,upper=Math.floor((origin+maxDelta)/15)*15;
@@ -766,6 +892,10 @@ function openPlannerDialog(panel){
  }
  panel.showModal();
  queueMicrotask(()=>{
+   for(const b of panel.querySelectorAll('button:not([title])')){
+     const hint=b.getAttribute('aria-label')||actionHints[b.textContent];
+     if(hint)b.title=hint
+   }
    const initial=formState(panel);
    const outside=ev=>{
      const r=panel.getBoundingClientRect();
@@ -1036,59 +1166,192 @@ function clearPlanner(scope){
  }
 }
 
-const syncPrefix=key+'.sync.';
-let syncBusy=false,syncTimer,syncSession=null,syncConfig=null;
-try{syncConfig=JSON.parse(localStorage.getItem(syncPrefix+'project'));syncSession=JSON.parse(sessionStorage.getItem(syncPrefix+'session'))}catch{}
-function syncMessage(text){$('status').textContent=text}
-function scheduleSync(){if(!syncSession)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncPlanner(false),1600)}
-async function syncRequest(path,options={},token){
- const response=await fetch(syncConfig.url+path,{...options,redirect:'error',credentials:'omit',headers:{apikey:syncConfig.publicKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...options.headers}});
+function syncMessage(message){$('status').textContent=message}
+async function request(path,token,body,method=body?'POST':'GET'){
+ const headers={apikey:publicKey,'Content-Type':'application/json'};
+ if(token)headers.Authorization='Bearer '+token;
+ if(path.startsWith('/rest/')&&body)headers.Prefer='return=representation';
+ const response=await fetch(syncUrl+path,{method,headers,body:body?JSON.stringify(body):undefined,
+   credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)});
  const result=await response.json().catch(()=>null);
- if(!response.ok)throw Error(result?.message||result?.msg||result?.error_description||'Sync request failed ('+response.status+').');
+ if(!response.ok){
+   const error=new Error(result?.msg||result?.message||result?.error_description||'Request failed');
+   error.status=response.status;throw error
+ }
  return result
 }
-function keepSession(session){syncSession=session;sessionStorage.setItem(syncPrefix+'session',JSON.stringify(session))}
-function syncLogin(){
- dialog('Connect private sync');
- const project=field('Supabase project URL',input('url',syncConfig?.url||'')),pub=field('Publishable key',input('text',syncConfig?.publicKey||'')),email=field('Email',input('email','')),pass=field('Password',input('password',''));
- const status=el('p');$('fields').append(status);$('save').textContent='Sign in and sync';
- $('save').onclick=async()=>{
-   let url;try{url=new URL(project.value.trim());if(url.protocol!=='https:'||!url.hostname.endsWith('.supabase.co')||url.username||url.password||url.port)throw Error()}catch{status.textContent='Enter your https:// project URL from Supabase.';return}
-   if(!pub.value.trim().startsWith('sb_publishable_')){status.textContent='Use the project’s publishable key.';return}
-   syncConfig={url:url.origin,publicKey:pub.value.trim()};$('save').disabled=true;
-   try{const result=await syncRequest('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:email.value.trim(),password:pass.value})});keepSession(result);localStorage.setItem(syncPrefix+'project',JSON.stringify(syncConfig));$('modal').close();await syncPlanner(true)}
-   catch(e){status.textContent=e.message}finally{$('save').disabled=false}
+async function googleSignIn(){
+ const encode=bytes=>btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ const verifier=encode(crypto.getRandomValues(new Uint8Array(48)));
+ const challenge=encode(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
+ sessionStorage.setItem(oauthKey,JSON.stringify({verifier,expires:Date.now()+600000}));
+ const params=new URLSearchParams({provider:'google',redirect_to:location.origin+'/weekbook/',
+   code_challenge:challenge,code_challenge_method:'s256',prompt:'select_account'});
+ location.assign(syncUrl+'/auth/v1/authorize?'+params)
+}
+function signIn(){
+ dialog('Sync across devices');
+ const google=el('button','Sign in with Google');
+ google.type='button';google.hidden=true;
+ $('fields').append(el('p','Use Weekbook on this device without an account, or sign in to sync across devices.'),google,
+   el('p','Email links are currently available to project team members only.'));
+ const email=field('Email',input('email',''));email.required=true;email.autocomplete='email';
+ const note=el('p');note.setAttribute('role','status');$('fields').append(note);
+ const save=$('save');save.textContent='Send sign-in link';
+ request('/auth/v1/settings').then(settings=>{google.hidden=settings?.external?.google!==true}).catch(()=>{});
+ google.onclick=async()=>{
+   try{await googleSignIn()}
+   catch{note.textContent='Google sign-in could not start. Allow browser storage and try again.'}
+ };
+ save.onclick=async()=>{
+   if(!email.reportValidity())return;
+   const address=email.value.trim().toLowerCase();
+   save.disabled=true;
+   try{
+     localStorage.setItem(pendingKey,address);
+     await request('/auth/v1/otp',null,{email:address,create_user:true});
+     note.textContent='Check your email and open the link in this browser on this device.';
+     email.disabled=true
+   }catch(error){
+     note.textContent=error.status===429?'Email limit reached. Try again later.':'Could not send the link. Use a Supabase project member email and check your connection.';
+     if(note.isConnected)save.disabled=false
+   }
+ };
+ email.onkeydown=ev=>{if(ev.key==='Enter')save.click()};
+ email.focus()
+}
+async function finishSignIn(){
+ try{
+   if(session||localStorage.getItem(authKey)||query.has('error')||callback.has('error'))throw Error();
+   const google=query.has('code');
+   let token=callback.get('access_token'),refresh=callback.get('refresh_token'),ttl=callback.get('expires_in');
+   if(google){
+     const pending=JSON.parse(sessionStorage.getItem(oauthKey)||'null');
+     sessionStorage.removeItem(oauthKey);
+     if(!pending?.verifier||!(pending.expires>Date.now()))throw Error();
+     const result=await request('/auth/v1/token?grant_type=pkce',null,
+       {auth_code:query.get('code'),code_verifier:pending.verifier});
+     token=result.access_token;refresh=result.refresh_token;ttl=result.expires_in
+   }
+   if(!token||!refresh)throw Error();
+   const user=await request('/auth/v1/user',token);
+   if(!user.id||!user.email||localStorage.getItem(authKey)||(!google&&user.email.toLowerCase()!==localStorage.getItem(pendingKey)))throw Error();
+   const expires_at=Math.floor(Date.now()/1000)+Number(ttl||3600);
+   localStorage.setItem(authKey,JSON.stringify({user:{id:user.id,email:user.email},access_token:token,refresh_token:refresh,expires_at}));
+   localStorage.removeItem(pendingKey);
+   location.reload()
+ }catch{syncMessage('Sign-in did not finish. Try signing in again in this browser.')}
+}
+async function tokenForSync(){
+ const refresh=async()=>{
+   const stored=JSON.parse(localStorage.getItem(authKey)||'null');
+   if(!stored||stored.user.id!==session.user.id)throw Error('Account changed. Reload Weekbook.');
+   session=stored;
+   if(session.expires_at*1000<Date.now()+60000){
+     const result=await request('/auth/v1/token?grant_type=refresh_token',null,{refresh_token:session.refresh_token});
+     if(result.user.id!==stored.user.id||JSON.parse(localStorage.getItem(authKey)||'null')?.user.id!==stored.user.id)throw Error('Account changed.');
+     session={...stored,access_token:result.access_token,refresh_token:result.refresh_token,expires_at:Math.floor(Date.now()/1000)+result.expires_in};
+     localStorage.setItem(authKey,JSON.stringify(session))
+   }
+   return session.access_token
+ };
+ return navigator.locks?navigator.locks.request(authKey,refresh):refresh()
+}
+function cloudWrite(revision,dirty){
+ cloudCache={planner:structuredClone(data),revision,dirty};
+ localStorage.setItem(cacheKey(),JSON.stringify(cloudCache))
+}
+function scheduleSync(){
+ clearTimeout(syncTimer);
+ syncTimer=setTimeout(()=>syncPlanner(false),1200)
+}
+function accountDialog(){
+ if(!session){signIn();return}
+ dialog('Your Weekbook');
+ $('fields').append(el('p',session.user.email),el('p',$('status').textContent));
+ $('save').textContent='Sync now';$('save').onclick=()=>{$('modal').close();syncPlanner(true)};
+ const signOut=btn('Sign out',async()=>{
+   if(syncBusy){syncMessage('Sync in progress. Try again in a moment.');return}
+   if(cloudCache?.dirty&&!confirm('Some edits have not synced. Keep them on this device for your next sign-in?'))return;
+   signOut.disabled=true;syncBusy=true;clearTimeout(syncTimer);
+   const token=session.access_token;
+   if(!cloudCache?.dirty)localStorage.removeItem(cacheKey());
+   localStorage.removeItem(authKey);
+   try{await request('/auth/v1/logout?scope=local',token,undefined,'POST')}catch{}
+   location.reload()
+ });
+ $('fields').append(signOut)
+}
+function validPlanner(value){
+ return value&&value.weeks&&['tasks','events','rules'].every(k=>Array.isArray(value[k]))
+}
+function loadCloud(planner,revision){
+ if(!validPlanner(planner))throw Error('Invalid planner');
+ applying=true;
+ try{
+   data=planner;resetHistory();cloudWrite(revision,false);commit()
+ }finally{applying=false}
+}
+function persistPlanner(current){
+ if(applying)return;
+ if(!session||!cloudCache){
+   localStorage.setItem(key,current);
+   if(session)syncMessage('Local planner · click Sync to connect');
+   return
+ }
+ if(current!==JSON.stringify(cloudCache.planner)){
+   cloudWrite(cloudCache.revision,true);
+   syncMessage('Saving changes…');scheduleSync()
  }
 }
 async function syncPlanner(manual){
- if(!syncSession){if(manual)syncLogin();return}
- if(syncBusy){if(manual)syncMessage('Sync in progress');return}
+ if(!hosted)return;
+ if(!session){if(manual)signIn();return}
+ if(syncBusy||!writable)return;
+ if(!manual&&!cloudCache)return;
+ readyForFirstSave=false;
  syncBusy=true;clearTimeout(syncTimer);
  try{
-   if(syncSession.expires_at*1000<Date.now()+60000)keepSession(await syncRequest('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:syncSession.refresh_token})}));
-   const uid=syncSession.user.id,token=syncSession.access_token,path='/rest/v1/weekbook_planners',filter='?user_id=eq.'+encodeURIComponent(uid);
-   const marker=syncPrefix+syncConfig.url+'.'+uid,previous=JSON.parse(localStorage.getItem(marker)||'null');
-   const [remote]=await syncRequest(path+filter+'&select=revision,planner',{},token);
-   const local=JSON.stringify(data),remoteText=JSON.stringify(remote?.planner);
-   // Compare with our last local snapshot; PostgreSQL may reorder JSON keys.
-   const dirty=!previous||previous.local!==local;
-   if(remote&&(!previous||remote.revision!==previous.revision)){
-     if(!manual&&$('modal').open){syncMessage('Cloud copy changed · finish editing, then sync');return}
-     if(dirty&&!manual){syncMessage('Cloud copy changed · click Sync to review');return}
-     if(dirty&&!window.confirm('Load the saved cloud planner on this device? This replaces the local view. Cancel to keep this device’s copy. You can download a portable copy first.')){syncMessage('Sync paused · local edits kept');return}
-     if(!Array.isArray(remote.planner?.tasks)||!Array.isArray(remote.planner.events)||!Array.isArray(remote.planner.rules)||!remote.planner.weeks)throw Error('Invalid cloud planner.');
-     resetHistory();data=remote.planner;commit();localStorage.setItem(marker,JSON.stringify({revision:remote.revision,local:remoteText}))
-   }else if(dirty||!remote){
-     if(!remote&&!previous&&(!manual||!window.confirm('Save this device’s planner to your private sync account?'))){syncMessage('Local planner · click Sync to connect');return}
-     const revision=(remote?.revision||0)+1;
-     const rows=await syncRequest(path+(remote?filter+'&revision=eq.'+remote.revision:''),{method:remote?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({user_id:uid,revision,planner:JSON.parse(local)})},token);
-     if(!rows?.length)throw Error('Another device saved first. Click Sync to review.');
-     localStorage.setItem(marker,JSON.stringify({revision,local}))
+   const beforeRequest=savedState;
+   const token=await tokenForSync(),uid=session.user.id;
+   const path='/rest/v1/weekbook_planners',filter='?user_id=eq.'+encodeURIComponent(uid);
+   const [remote]=await request(path+filter+'&select=revision,planner',token);
+   if(document.querySelector('dialog[open]')||drag||pickedBlocks.size||$('entry').value.trim()){syncMessage('Finish editing to sync');return}
+   if(remote&&(!cloudCache||remote.revision!==cloudCache.revision)){
+     if(!cloudCache&&savedState!==beforeRequest){syncMessage('Local edits saved · click Sync to load your account');return}
+     if(cloudCache?.dirty){
+       syncMessage('Two versions · click Sync to review');
+       if(!manual||!confirm('Another device saved changes. Download your unsynced version and load the cloud version? Cancel keeps both versions separate.'))return;
+       downloadPlanner(data)
+     }
+     loadCloud(remote.planner,remote.revision)
+   }else if(!remote&&!cloudCache){
+     readyForFirstSave=true;syncMessage('Signed in · choose a planner to sync');
+     if(!manual)return;
+     dialog('Start syncing');
+     $('fields').append(el('p','Your online calendar is empty. Save this browser’s planner online, or import a Weekbook HTML copy from your laptop.'));
+     $('fields').append(btn('Import a copy',()=>{$('modal').close();chooseImport()}));
+     $('save').textContent='Save this planner online';
+     $('save').onclick=()=>{$('modal').close();cloudWrite(0,true);syncPlanner(true)};
+     return
+   }else if(!remote&&cloudCache.revision>0){
+     syncMessage('Cloud copy missing · download a backup before continuing');return
+   }else if(cloudCache.dirty){
+     const revision=cloudCache.revision+1;
+     const snapshot=JSON.stringify(data);
+     const saved=await request(path+(remote?filter+'&revision=eq.'+remote.revision:''),token,
+       {user_id:uid,revision,planner:JSON.parse(snapshot)},remote?'PATCH':'POST');
+     if(!saved?.length){syncMessage('Another device saved first · click Sync to review');return}
+     if(cloudCache.revision!==revision-1)return;
+     cloudWrite(revision,snapshot!==JSON.stringify(data));
+     if(cloudCache.dirty){scheduleSync();return}
    }
-   syncMessage('Synced · '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}));
-   if(JSON.stringify(data)!==local&&(!remote||JSON.stringify(data)!==remoteText))scheduleSync()
- }catch(e){syncMessage('Sync unavailable · '+e.message);if(/refresh.token|expired|JWT|invalid.grant/i.test(e.message)){syncSession=null;sessionStorage.removeItem(syncPrefix+'session')}}
- finally{syncBusy=false}
+   syncMessage('Synced · '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))
+ }catch(error){
+   if(error.status===401||error.status===400){
+     syncMessage('Session expired · sign out and sign in again')
+   }else syncMessage('Sync paused · changes kept on this device')
+ }finally{syncBusy=false}
 }
 
 $('clearWeek').onclick=()=>clearPlanner('week');$('clearAll').onclick=()=>clearPlanner('choose');$('syncPlanner').onclick=()=>syncPlanner(true);
@@ -1096,10 +1359,100 @@ function timesEditor(){dialog('Edit this week’s times');const wrap=el('div'),e
 existing.forEach(t=>line(t,t));$('fields').append(wrap);const actions=el('div',undefined,'row');actions.append(btn('Add time',()=>line(null,null)),btn('Copy last week’s times',()=>{lines.forEach(l=>{l.removed=true;l.row.remove()});const prev=shift(week,-7);[...new Set(data.weeks[prev]||data.defaultRows||base)].sort((a,b)=>a-b).forEach(t=>line(existing.includes(t)?t:null,t))}));$('fields').append(actions);const mode=field('When an occupied row changes',select([['keep','Keep blocks at their original times'],['move','Move blocks with the edited row']]));$('fields').append(el('small','Removing a guide leaves its blocks at their current times.'));
 $('save').onclick=()=>{const active=lines.filter(l=>!l.removed),values=active.map(l=>minutes(l.n.value));if(!values.length||values.some(v=>!Number.isFinite(v))||new Set(values).size!==values.length){alert('Give each row a different time.');return}if(mode.value==='move'){const events=allEvents();active.forEach((l,i)=>{if(l.old!==null&&values[i]!==l.old)events.filter(e=>e.time===l.old).forEach(e=>{removeOccurrence(e);data.events.push(detached(e,e.date,values[i]))})})}data.weeks[week]=values;finish()}}
 $('cancel').onclick=()=>$('modal').close();$('edit').onclick=timesEditor;$('print').onclick=printOptions;
-$('prev').onclick=()=>{week=shift(week,-7);render()};$('next').onclick=()=>{week=shift(week,7);render()};$('today').onclick=()=>{week=monday(now);day=dow(now);render()};$('day').onchange=e=>{day=Number(e.target.value);render()};window.addEventListener('storage',ev=>{if(ev.key===key&&ev.newValue){data=JSON.parse(ev.newValue);resetHistory();savedState=ev.newValue;if($('modal').open)$('modal').close();render()}});
+$('prev').onclick=()=>{week=shift(week,-7);render()};$('next').onclick=()=>{week=shift(week,7);render()};$('today').onclick=()=>{week=monday(now);day=dow(now);render()};$('day').onchange=e=>{day=Number(e.target.value);render()};window.addEventListener('storage',ev=>{
+ if(hosted&&ev.key===authKey){
+   if(JSON.parse(ev.newValue||'null')?.user.id!==session?.user.id)location.reload();
+   return
+ }
+ if(session&&ev.key===cacheKey()&&ev.newValue){
+   const next=JSON.parse(ev.newValue);
+   if(cloudCache&&next.revision<cloudCache.revision)return;
+   cloudCache=next;data=structuredClone(next.planner)
+ }else if(!session&&ev.key===key&&ev.newValue)data=JSON.parse(ev.newValue);
+ else return;
+ resetHistory();savedState=JSON.stringify(data);
+ if($('modal').open)$('modal').close();
+ render()
+});
+// Zoom stays on this device. Both block positions and drag targets use the same row height.
+const zoomMenu=$('weekZoom'),zoomKey='weekbook.view.zoom';
+try{
+ const saved=localStorage.getItem(zoomKey);
+ if([...zoomMenu.options].some(o=>o.value===saved))zoomMenu.value=saved;
+ else if(innerWidth<=800)zoomMenu.value='100'
+}catch{}
 const sheet=document.querySelector('.sheet');
 function fitTaskList(){const height=sheet.getBoundingClientRect().height;if(height>0)$('inbox').style.setProperty('--sheet-height',height+'px')}
+function layoutWeek(){
+ const fit=zoomMenu.value==='fit';
+ document.documentElement.classList.toggle('fit-week',fit);
+ let slot=76*Number(zoomMenu.value)/100,scale=1;
+ if(fit){
+   const n=$('body').rows.length;
+   if(!n)return;
+   const tip=$('tip'),table=sheet.querySelector('table');
+   const available=window.innerHeight-(sheet.getBoundingClientRect().top+window.scrollY)
+     -tip.offsetHeight-parseFloat(getComputedStyle(tip).marginTop)-16;
+   const head=$('head').offsetHeight;
+   const any=$('body').querySelector('tr[data-minute="-1"]');
+   const extra=any?Math.max(0,any.offsetHeight-table.rows[table.rows.length-1].offsetHeight):0;
+   scale=Math.max(.1,Math.min(1,available/(head+n*30+extra)));
+   slot=Math.max(30,Math.floor((available/scale-head-extra)*64/n)/64);
+ }
+ sheet.style.setProperty('--table-scale',String(scale));
+ sheet.style.setProperty('--screen-slot',slot+'px');
+ fitTaskList()
+}
+zoomMenu.onchange=()=>{
+ try{localStorage.setItem(zoomKey,zoomMenu.value)}catch{}
+ layoutWeek();
+ if(zoomMenu.value==='fit')window.scrollTo(0,0)
+};
+window.addEventListener('resize',layoutWeek);
+const viewObserver=new ResizeObserver(layoutWeek);
+for(const target of [document.querySelector('header'),document.querySelector('.toolbar'),$('tip')])viewObserver.observe(target);
 new ResizeObserver(fitTaskList).observe(sheet);
+const actionHints={
+ 'Remove':'Remove this time row when you save','Copy last week’s times':'Use the previous week’s time rows as a starting point',
+ 'Save':'Apply your changes','Cancel':'Close without applying changes','OK':'Apply this colour',
+ 'Print':'Open the print preview with these settings','Choose file':'Select a downloaded Weekbook HTML file',
+ 'Sync now':'Check for changes across devices','Send sign-in link':'Email a link to sign in on this device',
+ 'Sign in with Google':'Continue to Google to choose your account',
+ 'Clear week':'Confirm removal of blocks from the displayed week','Clear calendar':'Confirm removal of calendar blocks across all weeks',
+ 'Clear task list':'Confirm removal of tasks and completion history',
+ 'Clear all tasks in task list':'Review clearing tasks while keeping scheduled blocks',
+ 'Clear all calendar events':'Review clearing all weeks while keeping the task list',
+ 'Update a file':'Choose an older HTML file and download a new copy with the same planner data',
+ 'Import a copy':'Review a saved file before replacing this planner',
+ 'Mark as completed':'Record this occurrence in Completed','Mark unfinished':'Move this occurrence out of Completed',
+ 'Back to task list':'Remove this block from the calendar and keep the task on the list',
+ 'Finish whole task':'Mark the entire task as completed','Schedule':'Choose a calendar slot for this task',
+ 'Delete from task list':'Remove this item from the task list','Settings':'Edit this block’s details and time',
+ 'Cut':'Move this block when you paste it','Copy':'Copy this block to paste elsewhere','Paste':'Place the copied blocks here',
+ 'Delete':'Remove this occurrence from the calendar','Bring to front':'Show this block above overlapping blocks',
+ 'Send to back':'Show this block behind overlapping blocks','Add time':'Add a new time row to the week',
+ 'Discard':'Close without saving your edits','Keep editing':'Return to the form without losing your edits',
+ 'Sign out':'Disconnect this browser from your account','Open my week':'Close this guide and start planning'
+};
+new MutationObserver(()=>{
+ const save=$('save');save.title=actionHints[save.textContent]||save.textContent
+}).observe($('save'),{childList:true});
+const hints={
+ syncPlanner:session?'Check for changes from your other devices':'Sign in to sync your planner across devices',
+ theme:'Follow your system or choose light or dark mode',palette:'Change the colours of the planner',
+ weekZoom:'Fit all time rows on screen or choose a percentage of the normal row height',
+ transfer:'Download all weeks and tasks as a standalone HTML file',
+ upgrade:hosted?'Import a saved Weekbook or make an updated offline copy':'Give an older Weekbook file this version’s features in a new download',
+ account:session?'Manage your synced planner or sign out':'Sign in to save your planner online and sync devices',
+ today:'Jump to the week containing today',prev:'Go back one week',next:'Go forward one week',
+ undo:'Undo the last planner change (Ctrl+Z)',edit:'Change the time rows for the displayed week',
+ clearWeek:'Remove calendar blocks from the displayed week after confirmation',
+ clearAll:'Choose whether to clear the task list or all weeks, then confirm',
+ print:'Print a task list or one or more weeks',toggleCapture:'Show or hide the form for adding one or more tasks',
+ day:'Choose a day to view',cancel:'Close without saving',newPriority:'Set the priority for new tasks',newGroup:'Choose or create a task group'
+};
+for(const [id,hint] of Object.entries(hints))$(id).title=hint;
+$('capture').querySelector('button').title='Add each line as a separate task';
 $('newGroup').onchange=()=>{if($('newGroup').value==='new-group'){$('newGroup').value=categories[0];manageGroup(null)}};
 function welcome(){
  const panel=el('dialog'),heading=el('h2','Welcome to Weekbook');
@@ -1116,5 +1469,20 @@ const existingGroups=data.groupOrder||[...baseCategories,...(data.customGroups||
  for(const block of data.events){
    if(!block.task&&!block.sourceTask&&!block.done&&!block.hideFromPool&&existingGroups.includes(block.category))addBlockTask(block)
  }
- commit();fitTaskList();if(firstVisit)welcome();</script></body></html>
-
+let readyForFirstSave=false;
+$('account').hidden=!hosted;
+$('syncPlanner').hidden=!hosted;
+$('account').textContent=session?'Account':'Sign in';
+$('account').onclick=accountDialog;
+if(hosted)$('upgrade').textContent='Import or update';
+applying=!!session;
+commit();applying=false;fitTaskList();
+if(signingIn)finishSignIn();
+else if(firstVisit)welcome();
+if(session){
+ syncMessage('Checking cloud planner…');
+ syncPlanner(true);
+ window.addEventListener('online',()=>syncPlanner(false));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncPlanner(false)});
+ setInterval(()=>{if(!document.hidden&&navigator.onLine)syncPlanner(false)},60000)
+}</script></body></html>
