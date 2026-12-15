@@ -161,6 +161,9 @@ dialog>.dialog-close{position:absolute;right:10px;top:10px;padding:0;width:32px;
 @media screen{
  .live-time{display:none!important}
  .timed-frame{min-height:min(15px,var(--room))}
+ @container (min-height:31px){
+   .block-actions>label{bottom:6px}
+ }
  .sheet table{--slot:var(--screen-slot,76px);zoom:var(--table-scale,1)}
  /* Measure one full-width, single-row block even in weeks with no events. */
  .slot-sample{position:absolute;inset:1px 2px auto;height:calc(var(--slot) - 2px);container-type:size;visibility:hidden;pointer-events:none}
@@ -248,6 +251,9 @@ html #account[data-state="pending"]::before,html[data-mode] #account[data-state=
 .slot-list button{text-align:left;overflow-wrap:anywhere}
 .slot-list small{display:block;margin-top:2px;white-space:pre-line}
 .slot-nav{display:flex;justify-content:space-between;gap:6px;font-size:.84rem}
+.repeat-choice p{margin:10px 0 16px;overflow-wrap:anywhere}
+.repeat-choice .slot-list button{padding:10px 12px}
+#fields [hidden]{display:none!important}
 </style></head><body>
 <header><strong><i class="mark"></i>Weekbook <button id="syncPlanner" type="button" title="Sync calendar" aria-label="Sync calendar">⟳</button></strong><div class="tools"><label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette <select id="palette"><option value="forest">Forest</option><option value="graphite">Graphite</option><option value="slate">Slate blue</option><option value="plum">Plum</option></select></label><label title="Change the height of the calendar rows without changing your schedule">Zoom <select id="weekZoom" aria-label="Calendar zoom"><option value="fit">Fit week</option><option value="50">50%</option><option value="65">65%</option><option value="75">75%</option><option value="90">90%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="transfer">Download copy</button><button id="account" hidden>Sign in</button><button id="upgrade">Update a file</button><input id="copyFile" hidden type="file" accept=".html,.htm"></div><small id="status" role="status">Saved on this device</small></header>
 <main><div class="toolbar"><div><h1 id="title"></h1><span id="year" class="muted"></span></div><div class="tools"><button id="today">This week</button><button id="prev" aria-label="Previous week">Previous</button><button id="next" aria-label="Next week">Next</button><button id="undo" disabled>Undo</button><button id="edit">Edit times</button><button id="clearWeek">Clear week</button><button id="clearAll">Clear all</button><button id="print" class="primary">Print</button></div></div>
@@ -439,13 +445,23 @@ function forDate(date){return [...data.events.filter(e=>e.date===date),...data.r
 function allEvents(){return days.flatMap((_,i)=>forDate(shift(week,i)))}
 function rows(start=week){return [...new Set(data.weeks[start]||data.defaultRows||base)].sort((a,b)=>a-b)}
 function weeklyRule(e){return data.rules.find(r=>r.id===(e.rule||e.weeklyId))}
-function repeatsNext(e){const r=weeklyRule(e);if(!r)return false;const next=shift(e.date,7),stop=r.stopDays?.[dow(e.date)];return (!r.until||next<=r.until)&&(!stop||next<stop)}
+// A one-off move keeps the original date as its place in the weekly series.
+function repeatDate(e){return e.weeklyDate||e.date}
+function repeatsNext(e){
+ const r=weeklyRule(e);if(!r)return false;
+ const next=shift(repeatDate(e),7),weekday=dow(next),stop=r.stopDays?.[weekday];
+ return r.days.includes(weekday)&&(!r.until||next<=r.until)&&(!stop||next<stop)
+}
+function stopWeekly(r,date){
+ const weekday=dow(date),stops=r.stopDays??={};
+ if(!stops[weekday]||date<stops[weekday])stops[weekday]=date
+}
 function toggleWeekly(e,on){
  const next=shift(e.date,7),day=dow(e.date),r=weeklyRule(e);
- if(!on&&r){(r.stopDays??={})[day]=next}
+ if(!on&&r)stopWeekly(r,shift(repeatDate(e),7));
  if(on){const rule=weeklyBlock(e,next,[day]);data.rules.push(rule);
  if(e.rule){removeOccurrence(e);data.events.push({...detached(e,e.date,e.time),weeklyId:rule.id})}
- else e.weeklyId=rule.id}
+ else{e.weeklyId=rule.id;delete e.weeklyDate}}
  commit()
 }
 const pickedBlocks=new Map();
@@ -526,7 +542,7 @@ function pasteBlocks(date,time){
    }
    const pasted=detached(snapshot,target,start);
    pasted.end=end;
-   if(cut&&snapshot.weeklyId)pasted.weeklyId=snapshot.weeklyId;
+   if(cut&&repeatsNext(snapshot)){pasted.weeklyId=weeklyRule(snapshot).id;pasted.weeklyDate=repeatDate(snapshot)}
    additions.push(pasted)
  }
  data.events.push(...additions);
@@ -574,7 +590,11 @@ function place(payload,date,time){if(!payload)return;
  if(payload.event&&pickedBlocks.size>1&&pickedBlocks.has(layerKey(payload.event))){
    moveSelection(payload.event,date,time);return
  }
- if(payload.event){const e=payload.event;removeOccurrence(e);data.events.push(detached(e,date,time))}else{const t=data.tasks.find(t=>t.id===payload.task);if(!t)return;if(t.repeatWeekly){
+ if(payload.event){
+   const event=payload.event;
+   if(event.date===date&&event.time===time)return;
+   applyBlockMoves([{event,date,time,end:detached(event,date,time).end}]);return
+ }else{const t=data.tasks.find(t=>t.id===payload.task);if(!t)return;if(t.repeatWeekly){
  const active=data.rules.find(r=>r.sourceTask===t.id&&r.time===time&&ruleOccurs(r,date));
  if(!active)data.rules.push(weeklyBlock(taskBlock(t,date,time),date,[dow(date)]));
  selected=null;commit();return}
@@ -683,6 +703,7 @@ $('body').replaceChildren(...labels.map(time=>{
  }
  frame.append(block);const bar=el('div',undefined,'block-actions');bar.onclick=ev=>ev.stopPropagation();bar.onpointerdown=ev=>ev.stopPropagation();
  const label=el('label'),weekly=input('checkbox','');weekly.checked=repeatsNext(e);weekly.onchange=()=>toggleWeekly(e,weekly.checked);label.append(weekly,document.createTextNode('Weekly'));
+ label.title=weekly.checked?'Untick to stop future repeats on '+days[dow(repeatDate(e))]+'s. To change just this block, move or edit it.':'Repeat this block every week';
  const back=btn('×',ev=>{ev.stopPropagation();removeOccurrence(e);commit()});back.title='Delete this occurrence';back.setAttribute('aria-label','Delete '+e.title);
  bar.append(label,back);frame.append(bar);c.append(frame)
  }
@@ -713,7 +734,7 @@ for(const category of grouped?categories:['All']){
  {const routines=data.rules.filter(r=>!r.hideFromPool&&!r.sourceTask&&(grouped?r.category===category:!!r.category)&&(!r.until||r.until>=week));
  if(routines.length){routines.forEach(r=>{
  const d=nearDate([r],week,1);
- if(d){const line=el('div',undefined,'item'),name=btn(r.title,()=>editor({...r,rule:r.id,date:d},true));
+ if(d){const line=el('div',undefined,'item'),name=btn(r.title,()=>editor({...r,rule:r.id,date:d}));
  line.append(name);
  const links=scheduledLinks(line,name,[r]);
  line.oncontextmenu=ev=>{
@@ -957,11 +978,105 @@ function rowAtY(y){return Array.from($('body').rows).find(r=>{const box=r.getBou
 function endMinute(event,axis){
  return event.end??axis.edges[axis.starts.findLastIndex(t=>t<=event.time)+1]
 }
-function changeOccurrence(event,date,time,end){
- if(event.rule){
-   removeOccurrence(event);
-   data.events.push({...detached(event,date,time),end})
- }else Object.assign(event,{date,time,end})
+function chooseWeeklyScope(events,apply){
+ const weekly=events.filter(repeatsNext);
+ if(!weekly.length){apply(false);return}
+ const panel=el('dialog',undefined,'repeat-choice'),list=el('div',undefined,'slot-list');
+ const heading=weekly.length===1?'Edit weekly block':'Edit '+weekly.length+' weekly blocks';
+ panel.setAttribute('aria-label',heading);
+ const extra=weekly.length!==events.length?' One-off blocks change just once.':'';
+ const message=events.length===1?'Which weeks should change for “'+weekly[0].title+'”?':'Which weeks should change for the selected blocks?';
+ panel.append(el('h2',heading),el('p',message+extra));
+ function option(label,detail,future){
+   const button=btn(label,()=>{panel.close();apply(future)});
+   button.append(el('small',detail));list.append(button)
+ }
+ option(events.length===1?'This occurrence only':'Selected occurrences only','Keep the usual schedule for later weeks.',false);
+ option('This and future weeks',weekly.length===1?'Update this block and its future repeats.':'Update the selected blocks and their future repeats.',true);
+ const foot=el('div',undefined,'foot');foot.append(btn('Cancel',()=>panel.close()));
+ panel.append(list,foot);document.body.append(panel);panel.onclose=()=>panel.remove();openPlannerDialog(panel)
+}
+// Split just the edited weekday. Carry forward skips, including completed or
+// individually moved dates, and any existing end of the series.
+function reviseWeekday(rule,from,target,values){
+ const weekday=dow(from),dest=dow(target);
+ const offset=Math.round((Date.parse(target)-Date.parse(from))/86400000);
+ const stop=rule.stopDays?.[weekday];
+ const changed=weeklyBlock(values,target,[dest]);
+ if(rule.until)changed.until=shift(rule.until,offset);
+ if(stop)changed.stopDays={[dest]:shift(stop,offset)};
+ changed.skip=rule.skip.filter(d=>d>=from&&dow(d)===weekday).map(d=>shift(d,offset));
+ if(rule.days.length===1&&shift(from,-7)<rule.from){
+   changed.id=rule.id;
+   data.rules[data.rules.indexOf(rule)]=changed
+ }else{
+   stopWeekly(rule,from);
+   data.rules.push(changed)
+ }
+ for(const entry of data.events){
+   if(entry.weeklyId!==rule.id)continue;
+   const anchor=repeatDate(entry);
+   if(anchor>=from&&dow(anchor)===weekday){
+     entry.weeklyId=changed.id;entry.weeklyDate=shift(anchor,offset)
+   }
+ }
+ return changed
+}
+// An explicit change of repeat days keeps those days together for later edits.
+function replaceRepeatDays(rule,anchor,values,weekdays,activeDays){
+ const next=weeklyBlock(values,values.date,weekdays);
+ if(rule){
+   const carry=i=>activeDays.includes(i)&&weekdays.includes(i);
+   const first=(date,i)=>shift(date,(i-dow(date)+7)%7);
+   function mapDate(date){
+     const i=dow(date);
+     return shift(date,Math.round((Date.parse(first(values.date,i))-Date.parse(first(anchor,i)))/86400000))
+   }
+   next.skip=rule.skip.filter(d=>d>anchor&&carry(dow(d))).map(mapDate);
+   for(const i of weekdays){
+     if(!carry(i))continue;
+     const stop=rule.stopDays?.[i];
+     if(stop)(next.stopDays??={})[i]=mapDate(stop)
+   }
+   if(rule.until)next.until=shift(rule.until,Math.round((Date.parse(values.date)-Date.parse(anchor))/86400000));
+   rule.until=shift(anchor,-1);
+   for(const entry of data.events){
+     if(entry.weeklyId!==rule.id)continue;
+     const date=repeatDate(entry);
+     if(date>anchor&&carry(dow(date))){entry.weeklyId=next.id;entry.weeklyDate=mapDate(date)}
+   }
+ }
+ data.rules.push(next)
+}
+function editOccurrence(event,values,future,timingOnly=false){
+ const rule=repeatsNext(event)?weeklyRule(event):null,anchor=repeatDate(event);
+ const {date,time,end}=values;
+ const updated=timingOnly&&rule?{...rule,time,end}:values;
+ if(rule&&future&&event.rule){
+   const changed=reviseWeekday(rule,anchor,date,updated);
+   return layerKey({date,id:changed.id})
+ }
+ const single=event.rule?detached(values,date,time):{...values};
+ Object.assign(single,{date,time,end});
+ if(rule){
+   single.weeklyId=future?reviseWeekday(rule,shift(anchor,7),shift(date,7),updated).id:rule.id;
+   single.weeklyDate=future?date:anchor
+ }else{delete single.weeklyId;delete single.weeklyDate}
+ if(event.rule){removeOccurrence(event);data.events.push(single)}
+ else data.events[data.events.findIndex(item=>item.id===event.id)]=single;
+ return layerKey(single)
+}
+function applyBlockMoves(moves,keepSelection=false){
+ chooseWeeklyScope(moves.map(m=>m.event),future=>{
+   const keys=new Set(moves.map(({event,date,time,end})=>
+     editOccurrence(event,{...event,date,time,end},future,true)));
+   selected=null;commit();
+   // Keep a group together so it can be dragged immediately after resizing.
+   if(keepSelection&&keys.size>1)for(const block of $('body').querySelectorAll('.block.timed')){
+     const event=blockEvents.get(block);
+     if(keys.has(layerKey(event)))togglePicked(event,block)
+   }
+ })
 }
 function moveSelection(origin,date,time){
  if(time<0)return;
@@ -973,8 +1088,7 @@ function moveSelection(origin,date,time){
  if(moves.some(m=>m.time<0||m.end>1440)){
    $('tip').textContent='Choose a time that keeps every selected block within its day.';return
  }
- for(const m of moves)changeOccurrence(m.event,m.date,m.time,m.end);
- commit()
+ if(delta||daysMoved)applyBlockMoves(moves)
 }
 function resizeBlock(ev,e,b,axis,edge){
  if(ev.button!==0||!ev.isPrimary)return;
@@ -1027,8 +1141,8 @@ function resizeBlock(ev,e,b,axis,edge){
    if(v.pointerId!==ev.pointerId)return;
    if(v.clientY!==ev.clientY)move(v);else delta=0;
    clean();if(!delta)return;
-   for(const {event,end} of frames)changeOccurrence(event,event.date,event.time+(startEdge?delta:0),end+(startEdge?0:delta));
-   commit()
+   applyBlockMoves(frames.map(({event,end})=>({event,date:event.date,
+     time:event.time+(startEdge?delta:0),end:end+(startEdge?0:delta)})),true)
  }
 }
 function formState(panel){
@@ -1070,7 +1184,7 @@ function dialog(title){$('save').hidden=false;$('save').disabled=false;$('fields
 function field(name,input){const l=el('label',name);l.append(input);$('fields').append(l);return input}
 function input(type,value){const n=el('input');n.type=type;n.value=value??'';return n}
 function select(options){const s=el('select');options.forEach(([value,label])=>s.add(new Option(label,value)));return s}
-function editor(e,series=false){dialog(e.id?'Edit block':'Add a block');const title=field('Activity',input('text',e.title));title.placeholder='e.g. Go for a walk';title.maxLength=180;
+function editor(e){dialog(e.id?'Edit block':'Add a block');const title=field('Activity',input('text',e.title));title.placeholder='e.g. Go for a walk';title.maxLength=180;
 if(e.id&&e.time>=0){const sameDay=forDate(e.date),axis=timeAxis(allEvents().concat(sameDay)),endOf=x=>x.end??axis.edges[axis.starts.findLastIndex(t=>t<=x.time)+1];const others=sameDay.filter(x=>x.id!==e.id&&x.time>=0&&x.time<endOf(e)&&endOf(x)>e.time);if(others.length){const switcher=field('Overlapping blocks',select([['','Choose another block'],...others.map(x=>[x.id,x.title+' · '+clock(x.time)])]));switcher.onchange=()=>{const target=others.find(x=>x.id===switcher.value);if(target){$('modal').close();editor(target)}}}}
 const originalGroup=e.category;
 const priority=field('Priority',select(priorities));priority.value=String(blockPriority(e));
@@ -1085,24 +1199,52 @@ for(const [clockInput,toggle] of [[time,includeStart],[end,includeEnd]]){
 const originalLength=e.time>=0?(e.end??slotEnd(e.date,e.time))-e.time:null;
 let manualEnd=false;end.addEventListener('input',()=>manualEnd=true);
 time.addEventListener('change',()=>{if(originalLength>0&&!manualEnd&&time.value){const start=minutes(time.value);end.value=hh(Math.min(1439,start+originalLength))}});
-const mode=field(e.rule?'Apply edit to':'Repeat',select(e.rule?[['once','This occurrence'],['repeat','This and future weeks'],['stop','End repeat after this occurrence']]:[['once','Once'],['repeat','Weekly on selected days']]));
-const group=el('fieldset');group.append(el('legend','Repeat on'));const boxes=days.map((d,i)=>{const c=input('checkbox','');c.checked=e.rule?e.days.includes(i):i===dow(e.date);const l=el('label');l.append(c,document.createTextNode(d.slice(0,3)));group.append(l);return c});$('fields').append(group);if(series)mode.value='repeat';group.hidden=!series;mode.onchange=()=>group.hidden=mode.value!=='repeat';
+const rule=repeatsNext(e)?weeklyRule(e):null,anchor=repeatDate(e);
+const mode=field('Repeat',select(rule?
+ [['weekly','Weekly'],['repeat','Change repeat days…'],['stop','End repeat after this occurrence']]:
+ [['once','Once'],['repeat','Weekly on selected days']]));
+const hint=el('small');$('fields').append(hint);
+const group=el('fieldset');group.append(el('legend','Repeat on'));
+const activeDays=rule?rule.days.filter(i=>{
+ const next=shift(anchor,(i-dow(anchor)+7)%7);
+ return (!rule.until||next<=rule.until)&&(!rule.stopDays?.[i]||next<rule.stopDays[i])
+}):[dow(e.date)];
+const boxes=days.map((d,i)=>{const c=input('checkbox','');c.checked=activeDays.includes(i);const l=el('label');l.append(c,document.createTextNode(d.slice(0,3)));group.append(l);return c});
+$('fields').append(group);
+function repeatHint(){
+ group.hidden=mode.value!=='repeat';
+ hint.hidden=!rule;
+ if(rule)hint.textContent=mode.value==='weekly'?'Repeats on '+days[dow(anchor)]+'s. Choose which weeks to change when you save.':
+   mode.value==='stop'?'This keeps the current block and stops future '+days[dow(anchor)]+' repeats.':
+   'Update the selected days from this date onwards. Unticked days will stop repeating.'
+}
+mode.onchange=repeatHint;repeatHint();
+date.onchange=()=>{if(!rule&&date.value&&boxes.filter(b=>b.checked).length===1)boxes.forEach((b,i)=>b.checked=i===dow(date.value))};
 if(e.id){const actions=el('div',undefined,'row');actions.append(btn(isDone(e)?'Mark unfinished':'Mark as completed',()=>completeBlock(e)),btn('Back to task list',()=>unschedule(e)));$('fields').append(actions)}
+const initial=formState($('modal'));
 $('save').onclick=()=>{const name=title.value.trim(),d=date.value,t=time.value?minutes(time.value):-1,ends=end.value?minutes(end.value):null;
 if(!name){title.focus();return}if(!time.reportValidity())return;if(!d||!Number.isFinite(t)||ends!==null&&ends<=t){alert('Choose a date and a valid time range.');return}
 const weekdays=boxes.flatMap((b,i)=>b.checked?[i]:[]);if(mode.value==='repeat'&&!weekdays.length){alert('Choose at least one repeat day.');return}
-if(e.rule&&mode.value==='stop')data.rules.find(r=>r.id===e.rule).until=shift(e.date,-1);if(e.id)removeOccurrence(e);e={...e,priority:Number(priority.value),location:location.value.trim(),description:description.value,showCaption:show.checked,includeStart:includeStart.checked,includeEnd:includeEnd.checked,blockType:categories.includes(category.value)?'':category.value,category:categories.includes(category.value)?category.value:undefined};
-e.title=name;
+if(e.id&&formState($('modal'))===initial){$('modal').close();return}
+function saveBlock(future){
+ const values={...e,title:name,date:d,time:t,end:ends,priority:Number(priority.value),location:location.value.trim(),description:description.value,showCaption:show.checked,includeStart:includeStart.checked,includeEnd:includeEnd.checked,blockType:categories.includes(category.value)?'':category.value,category:categories.includes(category.value)?category.value:undefined};
  const task=linked(e),source=data.tasks.find(item=>item.id===e.sourceTask);
- if(e.category){
-   if(task)Object.assign(task,{title:name,category:e.category});
-   else if((!e.hideFromPool||originalGroup!==e.category)&&(!source||source.category!==e.category)){delete e.hideFromPool;addBlockTask(e)}
- }else if(task)Object.assign(task,{title:name,category:e.category});
-if(mode.value==='repeat'){
- if(e.rule)data.rules.find(r=>r.id===e.rule).until=shift(e.date,-1);
- data.rules.push(weeklyBlock({...e,title:name,time:t,end:ends},d,weekdays))
+ if(task){
+   if(!rule||future||originalGroup!==values.category)Object.assign(task,{title:name,category:values.category})
+ }else if(values.category&&(!e.hideFromPool||originalGroup!==values.category)&&(!source||source.category!==values.category)){
+   delete values.hideFromPool;addBlockTask(values)
+ }
+ if(mode.value==='repeat'){
+   if(e.id)removeOccurrence(e);
+   replaceRepeatDays(rule,anchor,values,weekdays,activeDays)
+ }else if(e.id){
+   if(mode.value==='stop')stopWeekly(rule,shift(anchor,7));
+   editOccurrence(e,values,future)
+ }else data.events.push(detached(values,d,t));
+ week=monday(d);day=dow(d);finish()
 }
-else data.events.push({...detached(e,d,t),title:name,end:ends});week=monday(d);day=dow(d);finish()};title.focus()}
+if(mode.value==='weekly')chooseWeeklyScope([e],saveBlock);else saveBlock(false)
+};title.focus()}
 function finish(){if($('modal').open)$('modal').close();selected=null;commit()}
 function unschedule(e){
  removeOccurrence(e);const task=data.tasks.find(t=>t.id===(e.task||e.sourceTask));
