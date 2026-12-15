@@ -11,8 +11,8 @@
 #inbox{display:flex;flex-direction:column;min-height:0;max-height:var(--sheet-height,70vh)}
 #inbox>h2,#capture,.grouping{flex:none}
 .task-scroll{overflow-y:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
-#inbox .item{padding:3px 0;gap:8px}
-#inbox .item button{background:transparent;padding:6px 2px;text-align:left}
+#inbox .item{padding:.18em 0;gap:.5em}
+#inbox .item button{background:transparent;padding:.35em 2px;text-align:left}
 #inbox .item button:hover{text-decoration:underline;text-underline-offset:3px}
 .task-scroll:focus-visible{outline:2px solid #819881;outline-offset:2px}
 @media(max-width:800px){#inbox{max-height:min(70vh,560px)}}
@@ -162,17 +162,30 @@ dialog>.dialog-close{position:absolute;right:10px;top:10px;padding:0;width:32px;
  .live-time{display:none!important}
  .timed-frame{min-height:min(15px,var(--room))}
  .sheet table{--slot:var(--screen-slot,76px);zoom:var(--table-scale,1)}
+ /* Measure one full-width, single-row block even in weeks with no events. */
+ .slot-sample{position:absolute;inset:1px 2px auto;height:calc(var(--slot) - 2px);container-type:size;visibility:hidden;pointer-events:none}
+ .block,.slot-sample::before{font-size:.89rem}
+ .slot-sample::before{content:''}
+ #inbox .task-scroll{font-size:max(11px,var(--task-size,.89rem))}
+ #inbox .group{margin-top:.72em}
+ #inbox .group>summary{padding-block:.45em}
+ #inbox .group .gear{font-size:max(15px,1.1em)}
+ #pool .item button small,#inbox #pool .item button.scheduled{font-size:max(11px,.87em)}
+ #pool .item .priority-mark{font-size:max(10px,.8em)}
+ #inbox #archive .item,#archive>.group>summary{font-size:max(11px,.88em)}
+ #archive .item small{font-size:max(10px,.92em)}
+ @media(pointer:coarse){#inbox .item button{min-height:34px}}
  .sheet #body th.time{padding:3px 5px 0 8px;white-space:nowrap}
  #body .timed{align-content:safe center}
  header strong,header label{white-space:nowrap}
  header{flex-wrap:wrap;gap:8px}
  header .tools{justify-content:center}
  @container (max-height:46px){
-   #body .timed:has(.grip-start){padding-block:1px;font-size:13px;line-height:1.05}
+   #body .timed:has(.grip-start),.slot-sample::before{padding-block:1px;font-size:13px;line-height:1.05}
    #body .timed small{font-size:11px}
  }
  @container (max-width:130px) and (max-height:50px){
-   #body .timed:has(.grip-start){font-size:12px;padding-inline:3px}
+   #body .timed:has(.grip-start),.slot-sample::before{font-size:12px;padding-inline:3px}
  }
  @container (min-height:31px) and (max-height:46px){
    #body .timed .short-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -182,14 +195,14 @@ dialog>.dialog-close{position:absolute;right:10px;top:10px;padding:0;width:32px;
    #body .timed small:not(.live-time){display:none}
  }
  @container (max-width:100px) and (max-height:60px){
-   #body .timed:has(.grip-start){font-size:11px;line-height:1;padding:0 3px}
+   #body .timed:has(.grip-start),.slot-sample::before{font-size:11px;line-height:1;padding:0 3px}
    #body .timed small{font-size:10px}
  }
  @container (max-height:30px){
-   #body .timed:has(.grip-start){white-space:nowrap;text-overflow:ellipsis;font-size:12px;padding-inline:3px}
+   #body .timed:has(.grip-start),.slot-sample::before{white-space:nowrap;text-overflow:ellipsis;font-size:12px;padding-inline:3px}
  }
  @container (max-height:25px){
-   #body .timed:has(.grip-start){padding-block:0;font-size:11px}
+   #body .timed:has(.grip-start),.slot-sample::before{padding-block:0;font-size:11px}
    #body .timed small.live-time{display:inline!important;margin-right:3px}
  }
  html.fit-week header,html.fit-week main{padding-block:10px}
@@ -228,7 +241,6 @@ html #account[data-state="pending"]::before,html[data-mode] #account[data-state=
 #inbox .item button.scheduled:is(:hover,:focus-visible){opacity:1}
 .scheduled svg{width:14px;height:14px;flex:none}
 .scheduled .more{font-size:.94em;border:1px solid currentColor;padding-inline:4px;border-radius:5px}
-@media(pointer:coarse){#inbox .item button.scheduled{min-height:34px}}
 #body .block-frame.located{z-index:105!important}
 #body .located>.block{outline:3px solid var(--ink);outline-offset:-2px;box-shadow:0 0 0 3px var(--paper)}
 #body .located:not(:hover)>.block-actions{display:none}
@@ -676,6 +688,8 @@ $('body').replaceChildren(...labels.map(time=>{
  }
  tr.append(c)
  });return tr}));
+const sample=el('span',undefined,'slot-sample');sample.setAttribute('aria-hidden','true');
+$('body').querySelector('tr:not([data-minute="-1"]) td.active')?.append(sample);
 const openArchive=new Set(Array.from($('archive').children).filter(group=>group.open).map(group=>group.dataset.category));
 $('pool').replaceChildren();$('archive').replaceChildren();
 const grouped=$('grouped').checked;
@@ -1571,6 +1585,8 @@ function layoutWeek(){
  }
  sheet.style.setProperty('--table-scale',String(scale));
  sheet.style.setProperty('--screen-slot',slot+'px');
+ const sample=$('body').querySelector('.slot-sample');
+ if(sample)$('inbox').style.setProperty('--task-size',parseFloat(getComputedStyle(sample,'::before').fontSize)*scale+'px');
  fitTaskList()
 }
 zoomMenu.onchange=()=>{
@@ -1610,7 +1626,7 @@ new MutationObserver(()=>{
 const hints={
  syncPlanner:session?'Check for changes from your other devices':'Sign in to sync your planner across devices',
  theme:'Follow your system or choose light or dark mode',palette:'Change the colours of the planner',
- weekZoom:'Fit all time rows on screen or choose a percentage of the normal row height',
+ weekZoom:'Fit the week to your screen or choose a row height. Task list text follows the calendar.',
  transfer:'Download all weeks and tasks as a standalone HTML file',
  upgrade:hosted?'Import a saved Weekbook or make an updated offline copy':'Give an older Weekbook file this version’s features in a new download',
  account:session?'Manage your synced planner or sign out':'Sign in to save your planner online and sync devices',
