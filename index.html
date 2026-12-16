@@ -253,6 +253,24 @@ html #account[data-state="pending"]::before,html[data-mode] #account[data-state=
 .slot-nav{display:flex;justify-content:space-between;gap:6px;font-size:.84rem}
 .repeat-choice p{margin:10px 0 16px;overflow-wrap:anywhere}
 .repeat-choice .slot-list button{padding:10px 12px}
+#pool .reorder{display:inline-grid;place-items:center;flex:none;width:20px;height:24px;
+ padding:0;border:0;background:transparent;color:var(--ink);opacity:.48;cursor:grab;
+ touch-action:none;user-select:none;-webkit-touch-callout:none}
+#pool .reorder::before{content:'';width:10px;height:15px;
+ background:radial-gradient(circle,currentColor 1.2px,transparent 1.45px) 0 0/5px 5px}
+#pool summary .reorder{float:right;margin-top:-2px}
+#pool .item .reorder{margin-left:auto}
+#pool .item:has(.reorder){gap:.38em}
+#pool :is(.item,summary):hover>.reorder,#pool .reorder:focus-visible{opacity:1}
+#pool .reorder:active{cursor:grabbing}
+#pool .moving{opacity:.5}
+.order-line{position:fixed;z-index:10000;height:3px;border-radius:4px;
+ background:var(--ink);box-shadow:0 0 0 1px var(--paper);pointer-events:none}
+.order-preview{position:fixed;z-index:10001;pointer-events:none;padding:5px 10px;
+ max-width:min(220px,70vw);background:var(--paper);border:1px solid var(--line);border-radius:5px;
+ box-shadow:0 3px 12px #0002;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(pointer:coarse){#pool .reorder{width:30px;min-height:32px}
+ #pool summary .reorder{margin-top:-6px}}
 #fields [hidden]{display:none!important}
 </style></head><body>
 <header><strong><i class="mark"></i>Weekbook <button id="syncPlanner" type="button" title="Sync calendar" aria-label="Sync calendar">⟳</button></strong><div class="tools"><label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette <select id="palette"><option value="forest">Forest</option><option value="graphite">Graphite</option><option value="slate">Slate blue</option><option value="plum">Plum</option></select></label><label title="Change the height of the calendar rows without changing your schedule">Zoom <select id="weekZoom" aria-label="Calendar zoom"><option value="fit">Fit week</option><option value="50">50%</option><option value="65">65%</option><option value="75">75%</option><option value="90">90%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="transfer">Download copy</button><button id="account" hidden>Sign in</button><button id="upgrade">Update a file</button><input id="copyFile" hidden type="file" accept=".html,.htm"></div><small id="status" role="status">Saved on this device</small></header>
@@ -599,7 +617,155 @@ function place(payload,date,time){if(!payload)return;
  if(!active)data.rules.push(weeklyBlock(taskBlock(t,date,time),date,[dow(date)]));
  selected=null;commit();return}
  const old=settings(t.category).single&&data.events.find(e=>e.task===t.id&&!e.done);if(old){const move=detached(old,date,time);move.priority=t.priority??0;move.includeStart=t.includeStart;move.includeEnd=t.includeEnd;move.end=slotEnd(date,time);removeOccurrence(old);data.events.push(move)}else data.events.push(taskBlock(t,date,time))}selected=null;commit()}
-function startDrag(n,p){n.draggable=true;n.ondragstart=ev=>{drag=p;ev.dataTransfer.setData('text/plain','weekbook');ev.dataTransfer.effectAllowed='move'};n.ondragend=()=>{drag=null;document.querySelectorAll('.over').forEach(c=>c.classList.remove('over'))}}
+function startDrag(n,p){
+ n.draggable=true;
+ n.ondragstart=ev=>{
+   drag=p;ev.dataTransfer.setData('text/plain','weekbook');ev.dataTransfer.effectAllowed='move';
+   if(p.row)beginOrder(p.row)
+ };
+ n.ondragend=()=>{endOrder();drag=null;document.querySelectorAll('.over').forEach(c=>c.classList.remove('over'))}
+}
+// Presentation order is independent of the category indices used for colours
+// and the default group. Project the same task order onto either list view.
+function orderedGroups(){
+ const names=(data.listGroupOrder||[]).filter(name=>categories.includes(name));
+ return [...new Set([...names,...categories])]
+}
+function orderTasks(items){
+ items.sort((a,b)=>(b.priority||0)-(a.priority||0));
+ if(!data.taskOrder?.length)return items;
+ const ranks=new Map((data.taskOrder||[]).map((key,i)=>[key,i]));
+ const rank=item=>ranks.get(String(item.id));
+ const manual=items.filter(t=>rank(t)!==undefined).sort((a,b)=>rank(a)-rank(b));
+ let i=0;
+ return items.map(t=>rank(t)===undefined?t:manual[i++])
+}
+function orderSiblings(row){
+ return Array.from(row.parentElement.children).filter(n=>n.hasAttribute('data-order-key'))
+}
+function reorder(row,index,keyboard=false){
+ const siblings=orderSiblings(row),from=siblings.indexOf(row);
+ if(from<0||index<0||index>=siblings.length||from===index)return;
+ const ids=siblings.map(n=>n.dataset.orderKey);
+ ids.splice(index,0,ids.splice(from,1)[0]);
+ if(row.classList.contains('group'))data.listGroupOrder=ids;
+ else{
+   const keys=new Set(ids);
+   const all=orderTasks([...data.tasks,...data.rules.filter(r=>!r.sourceTask&&r.category&&!r.hideFromPool)]);
+   const saved=new Set(data.taskOrder||[]);
+   let i=0;
+   data.taskOrder=all.flatMap(t=>{
+     const key=String(t.id);
+     return keys.has(key)?[ids[i++]]:saved.has(key)?[key]:[]
+   })
+ }
+ const scroller=document.querySelector('.task-scroll'),top=scroller.scrollTop;
+ commit();scroller.scrollTop=top;
+ const moved=Array.from($('pool').querySelectorAll('[data-order-key]')).find(n=>
+   n.dataset.orderKey===row.dataset.orderKey&&n.tagName===row.tagName);
+ if(moved){
+   const handle=moved.querySelector('.reorder');
+   if(keyboard)handle.focus({preventScroll:true});
+   handle.scrollIntoView({block:'nearest',inline:'nearest'})
+ }
+}
+let ordering=null;
+function beginOrder(row){
+ endOrder();
+ const line=el('div',undefined,'order-line');line.hidden=true;document.body.append(line);
+ const siblings=orderSiblings(row);
+ ordering={row,line,siblings,index:-1,from:siblings.indexOf(row),scroll:row.closest('.task-scroll')};
+ row.classList.add('moving')
+}
+function showOrder(x,y){
+ const state=ordering;
+ if(!state)return;
+ const {row,line,siblings,scroll,from}=state,box=scroll.getBoundingClientRect();
+ if(state.preview){
+   state.preview.style.left=Math.max(4,Math.min(x+12,innerWidth-state.preview.offsetWidth-5))+'px';
+   state.preview.style.top=Math.max(4,y-42)+'px'
+ }
+ state.index=-1;line.hidden=true;
+ if(x<box.left||x>box.right||y<box.top||y>box.bottom)return;
+ const bounds=row.parentElement.getBoundingClientRect();
+ if(y<bounds.top-4||y>bounds.bottom+4)return;
+ const group=row.classList.contains('group');
+ const target=siblings.findIndex(n=>{
+   const r=(group?n.firstElementChild:n).getBoundingClientRect();
+   return y<r.top+r.height/2
+ });
+ const gap=target<0?siblings.length:target,index=gap-(gap>from?1:0);
+ if(index===from)return;
+ const r=(siblings[gap]||siblings.at(-1)).getBoundingClientRect();
+ const edge=gap===siblings.length?r.bottom:r.top;
+ state.index=index;
+ if(edge<box.top-2||edge>box.bottom+2)return;
+ Object.assign(line.style,{left:r.left+'px',width:r.width+'px',top:(edge-1.5)+'px'});
+ line.hidden=false
+}
+function endOrder(save=false){
+ if(!ordering)return;
+ const {row,line,index,frame,preview,handle}=ordering;
+ ordering=null;drag=null;cancelAnimationFrame(frame);line.remove();preview?.remove();row.classList.remove('moving');
+ if(handle)handle.onpointermove=handle.onpointerup=handle.onpointercancel=handle.onlostpointercapture=null;
+ if(save&&row.isConnected)reorder(row,index)
+}
+function enableOrder(row,key,title,payload={}){
+ const group=row.classList.contains('group'),host=group?row.firstElementChild:row;
+ row.dataset.orderKey=key;
+ const handle=btn('',ev=>{ev.preventDefault();ev.stopPropagation()},'reorder');
+ handle.title=(group?'Reorder group':'Reorder task')+' · Drag or use the up and down arrow keys';
+ handle.setAttribute('aria-label',(group?'Reorder group ':'Reorder task ')+title);
+ handle.onkeydown=ev=>{
+   if(!['ArrowUp','ArrowDown'].includes(ev.key))return;
+   ev.preventDefault();ev.stopPropagation();
+   reorder(row,orderSiblings(row).indexOf(row)+(ev.key==='ArrowUp'?-1:1),true)
+ };
+ host.append(handle);
+ startDrag(host,{...payload,row});
+ // A dedicated grip supports touch and pen without blocking normal list scrolling.
+ handle.onpointerdown=ev=>{
+   if(ev.button!==0||!ev.isPrimary)return;
+   ev.preventDefault();ev.stopPropagation();
+   handle.setPointerCapture(ev.pointerId);
+   let x=ev.clientX,y=ev.clientY;
+   function autoScroll(){
+     if(ordering?.row!==row)return;
+     const scroll=ordering.scroll,box=scroll.getBoundingClientRect();
+     if(x>=box.left&&x<=box.right){
+       const speed=y<box.top+30?-7:y>box.bottom-30?7:0;
+       if(speed){scroll.scrollTop+=speed;showOrder(x,y)}
+     }
+     ordering.frame=requestAnimationFrame(autoScroll)
+   }
+   handle.onpointermove=m=>{
+     x=m.clientX;y=m.clientY;
+     if(!ordering&&Math.hypot(x-ev.clientX,y-ev.clientY)>=4){
+       beginOrder(row);drag={row};ordering.handle=handle;
+       ordering.preview=el('div',title,'order-preview');document.body.append(ordering.preview);
+       autoScroll()
+     }
+     if(ordering)showOrder(x,y)
+   };
+   handle.onpointerup=m=>{
+     if(ordering){showOrder(m.clientX,m.clientY);endOrder(true)}
+     else handle.onpointermove=null
+   };
+   handle.onpointercancel=handle.onlostpointercapture=()=>endOrder()
+ }
+}
+$('pool').ondragover=ev=>{
+ if(!ordering)return;
+ ev.preventDefault();showOrder(ev.clientX,ev.clientY)
+};
+$('pool').ondragleave=ev=>{
+ if(ordering&&!$('pool').contains(ev.relatedTarget))ordering.line.hidden=true
+};
+$('pool').ondrop=ev=>{
+ if(!ordering)return;
+ ev.preventDefault();ev.stopPropagation();showOrder(ev.clientX,ev.clientY);endOrder(true)
+};
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&ordering)endOrder()});
 function settings(category){
  const key=category||baseCategories[0],single=key===baseCategories[0];
  return (data.groupSettings||[]).find(g=>g.name===key)||{name:key,single,archive:single}
@@ -672,8 +838,8 @@ $('body').replaceChildren(...labels.map(time=>{
    if(selected)place(selected,date,time);else editor({date,time,title:'',end:null})
  };
  c.oncontextmenu=ev=>layerMenu(ev,null,date,time);c.onclick=open;c.onkeydown=ev=>{if(ev.target===c&&['Enter',' '].includes(ev.key)){ev.preventDefault();open()}};
- c.ondragover=ev=>{if(drag){ev.preventDefault();c.classList.add('over')}};c.ondragleave=()=>c.classList.remove('over');
- c.ondrop=ev=>{ev.preventDefault();const hit=rowAtY(ev.clientY);place(drag,date,hit?Number(hit.dataset.minute):time);drag=null};
+ c.ondragover=ev=>{if(drag?.event||drag?.task){ev.preventDefault();c.classList.add('over')}};c.ondragleave=()=>c.classList.remove('over');
+ c.ondrop=ev=>{ev.preventDefault();const hit=rowAtY(ev.clientY),payload=drag;endOrder();place(payload,date,hit?Number(hit.dataset.minute):time);drag=null};
  for(const p of lanes[i].filter(p=>p.anchor===time)){
  const frame=el('div',undefined,'block-frame');const e=p.event,type=styleOf(e);frame.style.zIndex=String(1+[...new Set(events[i].map(layer))].sort((a,b)=>a-b).indexOf(layer(e)));frame.oncontextmenu=ev=>layerMenu(ev,e);const block=btn(e.title,ev=>{ev.stopPropagation();if(e.time>=0&&(ev.ctrlKey||ev.metaKey||ev.shiftKey)){togglePicked(e,block);return}
  clearPicked();if(selected)place(selected,date,time);else editor(e)},'block '+type+(isDone(e)?' done':''));
@@ -714,7 +880,9 @@ $('body').querySelector('tr:not([data-minute="-1"]) td.active')?.append(sample);
 const openArchive=new Set(Array.from($('archive').children).filter(group=>group.open).map(group=>group.dataset.category));
 $('pool').replaceChildren();$('archive').replaceChildren();
 const grouped=$('grouped').checked;
-const visible=data.tasks;
+const routines=data.rules.filter(r=>!r.hideFromPool&&!r.sourceTask&&r.category&&(!r.until||r.until>=week));
+const visible=orderTasks([...data.tasks.filter(t=>!t.done),...routines]);
+const routineRows=new Set(routines);
 const schedules=new Map();
 for(const entry of [...data.events,...data.rules]){
  const taskId=entry.task||entry.sourceTask;
@@ -722,17 +890,17 @@ for(const entry of [...data.events,...data.rules]){
  if(!schedules.has(taskId))schedules.set(taskId,[]);
  schedules.get(taskId).push(entry)
 }
-for(const category of grouped?categories:['All']){
- const items=visible.filter(t=>!t.done&&(!grouped||(t.category||categories[0])===category)).sort((a,b)=>(b.priority||0)-(a.priority||0));
+for(const category of grouped?orderedGroups():['All']){
+ const items=visible.filter(t=>!grouped||(t.category||categories[0])===category);
  let parent=$('pool');
  if(grouped){const section=el('details',undefined,'group');section.open=!data.folded?.[category];
  const head=el('summary',category);labelColour(head,category);const gear=btn('⚙',ev=>{ev.preventDefault();ev.stopPropagation();manageGroup(category)},'gear');gear.setAttribute('aria-label','Settings for '+category);gear.title='Group settings';head.append(gear);section.append(head);parent=section;
+ enableOrder(section,category,category);
  section.ontoggle=()=>{if(!section.isConnected||section.open===!data.folded?.[category])return;
  (data.folded??={})[category]=!section.open;commit()}}
  
- items.forEach(t=>taskRow(t,parent,schedules.get(t.id)));
- {const routines=data.rules.filter(r=>!r.hideFromPool&&!r.sourceTask&&(grouped?r.category===category:!!r.category)&&(!r.until||r.until>=week));
- if(routines.length){routines.forEach(r=>{
+ for(const r of items){
+ if(!routineRows.has(r)){taskRow(r,parent,schedules.get(r.id));continue}
  const d=nearDate([r],week,1);
  if(d){const line=el('div',undefined,'item'),name=btn(r.title,()=>editor({...r,rule:r.id,date:d}));
  line.append(name);
@@ -740,8 +908,8 @@ for(const category of grouped?categories:['All']){
  line.oncontextmenu=ev=>{
    ev.preventDefault();const menu=$('layerMenu');
    menu.replaceChildren(...links(),btn('Delete from task list',()=>{menu.close();r.hideFromPool=true;commit()}));showMenu(menu,ev)
- };parent.append(line)}
- })}}
+ };enableOrder(line,r.id,r.title);parent.append(line)}
+ }
  if(grouped)$('pool').append(parent);
 }
 const finished=[...data.tasks.filter(t=>t.done).map(t=>({t})),...data.events.filter(e=>e.done).map(e=>({e})),...(data.completionLog||[]).map(log=>({log}))];
@@ -887,7 +1055,7 @@ function taskRow(t,parent,entries){
  const name=btn(t.title,()=>taskEditor(t));name.title='Click to edit, drag to schedule or right-click for more options';if(t.priority){line.dataset.priority=t.priority;const mark=el('strong',t.priority===2?'!!':'!','priority-mark');mark.setAttribute('aria-label',t.priority===2?'Super high priority':'High priority');name.prepend(mark,document.createTextNode(' '))}if(t.deadline&&!t.done)name.append(el('small','Due '+new Date(t.deadline+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})));if(t.done)name.append(el('small',whenDone(t)));labelColour(line,t.category||categories[0]);const detail=t.done?(t.completionDetails?.description??t.description):t.category===recurringGroup()?t.description:'';if(detail)name.append(el('small',detail));line.append(check,name);
  if(!t.done){
    const links=scheduledLinks(line,name,entries);
-   startDrag(line,{task:t.id});
+   enableOrder(line,t.id,t.title,{task:t.id});
    line.oncontextmenu=ev=>{
      ev.preventDefault();
      const menu=$('layerMenu');
@@ -1285,7 +1453,7 @@ function printOptions(){
  const limitNote=el('small','Maximum: 52 weeks (one year) per A4 page.');limitNote.id='printLimit';
  custom.setAttribute('aria-describedby','printLimit');custom.parentElement.append(limitNote);
  const taskGroups=el('fieldset',undefined,'print-groups');taskGroups.append(el('legend','Groups to include'));form.append(taskGroups);
- const taskChecks=categories.map(name=>[name,check(taskGroups,name,true)]);
+ const taskChecks=orderedGroups().map(name=>[name,check(taskGroups,name,true)]);
  const groupNames=[...new Set([...categories,'Routine','Grey stripes',...data.events.map(blockTypeLabel),...data.rules.map(r=>blockTypeLabel({...r,rule:r.id}))])];
  const boxes=groupNames.map(name=>[name,check(groups,name,true)]);
  const preview=el('div',undefined,'week-preview'),range=el('p'),paper=el('div',undefined,'week-paper'),nav=el('div',undefined,'preview-nav');
@@ -1359,7 +1527,7 @@ function printTaskList(output,groups,options){
    for(const log of data.completionLog||[])records.push({...log,done:true,group:log.category||data.tasks.find(t=>t.id===log.task)?.category||categories[0]})
  }
  for(const name of groups){
-   const list=records.filter(t=>t.group===name).sort((a,b)=>(b.priority||0)-(a.priority||0));if(!list.length)continue;
+   const list=orderTasks(records.filter(t=>t.group===name));if(!list.length)continue;
    items.append(el('h4',name));
    for(const t of list){const row=el('div',(t.done?'☑ ':'☐ ')+(options.priority&&t.priority?(t.priority===2?'!! ':'! '):'')+t.title,'print-task');
      if(options.description&&t.description)row.append(el('div',t.description,'print-task-detail'));items.append(row)}
@@ -1406,6 +1574,7 @@ const groupColours=['#4287aa','#a074b7','#68915c','#ba873d','#be746d','#4a9891',
 function renameGroup(oldName,newName){
  const list=categories.map(c=>c===oldName?newName:c);
  data.groupOrder=list;
+ if(data.listGroupOrder)data.listGroupOrder=data.listGroupOrder.map(c=>c===oldName?newName:c);
  for(const record of [...data.tasks,...data.events,...data.rules,...(data.completionLog||[])]){
    if(record.category===oldName)record.category=newName;
    if(record.completionDetails?.category===oldName)record.completionDetails.category=newName
@@ -1451,7 +1620,7 @@ function clearPlanner(scope){
    else if(scope==='calendar'){data.events=[];data.rules=[];data.layers={}}
    else{
      for(const e of [...data.events,...data.rules]){e.priority=blockPriority(e);if(e.task&&isDone(e)){e.done=true;e.completedAt=linked(e)?.completedAt||e.completedAt}e.task=null;e.sourceTask=null;e.hideFromPool=true}
-     data.tasks=[];data.completionLog=[]
+   data.tasks=[];data.completionLog=[];delete data.taskOrder
    }
    blockClipboard=null;finish()
  }
