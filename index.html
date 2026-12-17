@@ -284,6 +284,8 @@ html #account[data-state="pending"]::before,html[data-mode] #account[data-state=
 #fields .task-times{margin:10px 0;gap:6px 12px}
 #fields .task-times label,#fields label.check-line{display:flex;align-items:center;gap:4px}
 #fields .task-times input,#fields .check-line input{margin-left:0}
+#fields .task-reminder{display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px;width:100%}
+#fields .task-reminder button{padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:.83rem}
 #fields .task-actions{font-size:.88rem;gap:6px}
 #fields .task-actions button{padding:6px 9px}
 @media(max-width:480px){
@@ -316,7 +318,14 @@ html #account[data-state="pending"]::before,html[data-mode] #account[data-state=
 .reminder-bar small{font:normal .82rem system-ui,sans-serif;margin-left:7px;vertical-align:middle}
 .reminder-controls button{height:30px;min-width:30px;padding:2px 8px;font-size:.82rem}
 .reminder-controls svg{display:block;margin:auto;width:15px;height:15px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.reminder-window{overflow:hidden;padding:4px;margin:-4px}
+.reminder-speed{display:flex;align-items:center;gap:8px;font-size:.82rem;margin-left:auto}
+.reminder-speed output{font-variant-numeric:tabular-nums;min-width:4.6em;text-align:right}
+.reminder-speed input{width:110px;margin:0;padding:0;accent-color:var(--green);cursor:pointer}
+html[data-mode=dark] .reminder-speed input{accent-color:var(--ink)}
+.reminder-window{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+ scroll-snap-type:x mandatory;scroll-padding-inline:4px;scrollbar-width:none;padding:4px;margin:-4px}
+.reminder-window::-webkit-scrollbar{display:none}
+.reminder-card{scroll-snap-align:start}
 .reminder-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% + 10px)/var(--cards) - 10px);gap:10px}
 #reminders .reminder-card{display:flex;flex-direction:column;align-items:stretch;justify-content:center;
  gap:3px;text-align:left;padding:7px 13px;min-width:0;border:1px solid var(--line);
@@ -329,6 +338,10 @@ html #account[data-state="pending"]::before,html[data-mode] #account[data-state=
 .reminder-meta{justify-content:space-between}
 .reminder-meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .reminder-meta .priority-mark{font-size:.85rem}
+@container (max-width:560px){
+ .reminder-speed{order:3;width:100%;justify-content:flex-end}
+ .reminder-speed input{flex:1;width:auto;min-width:0}
+}
 @container (max-width:410px){
  .reminder-bar h2{font-size:18px}
  .reminder-controls{gap:4px}
@@ -1162,6 +1175,22 @@ function taskEditor(t){dialog('Edit task');const title=field('Task',input('text'
  const startLabel=displayTime('Include start time',t.includeStart);
  const endLabel=displayTime('Include end time',t.includeEnd);
  const repeat=displayTime('Repeat weekly when scheduled',t.repeatWeekly);
+ const include=displayTime('Include in reminder carousel',false);
+ const reminderRow=el('div',undefined,'task-reminder');
+ const preference=input('hidden',t.reminders==null?'group':String(t.reminders));
+ const useGroup=btn('Use group default',()=>{preference.value='group';showPreference()});
+ reminderRow.append(include.parentElement,useGroup,preference);taskTimes.append(reminderRow);
+ function showPreference(){
+   const inherited=preference.value==='group';
+   include.checked=inherited?includeInReminders(category.value):preference.value==='true';
+   include.parentElement.title=inherited?'Follows this group’s setting':'Applies to this task only';
+   useGroup.hidden=inherited
+ }
+ include.onchange=()=>{
+   preference.value=include.checked===includeInReminders(category.value)?'group':String(include.checked);
+   showPreference()
+ };
+ category.onchange=showPreference;showPreference();
  if(!t.done){
    const actions=el('div',undefined,'row task-actions');$('fields').append(actions);
    actions.append(btn('Schedule',()=>{if(!title.value.trim())return title.focus();$('save').click();if($('modal').open)return;selected={task:t.id};render();document.querySelector('.sheet').scrollIntoView({block:'nearest'});document.querySelector('td.active')?.focus({preventScroll:true})}));
@@ -1170,6 +1199,7 @@ function taskEditor(t){dialog('Edit task');const title=field('Task',input('text'
  }
  $('save').onclick=()=>{const name=title.value.trim();if(!name)return title.focus();
    if(!added.reportValidity()||!deadline.reportValidity())return;
+   if(preference.value==='group')delete t.reminders;else t.reminders=include.checked;
    if(added.value)t.addedOn=added.value;else delete t.addedOn;
    const rename=name!==t.title,retype=category.value!==(t.category||categories[0]);
    Object.assign(t,{includeStart:startLabel.checked,includeEnd:endLabel.checked,title:name,location:location.value.trim(),description:description.value,category:category.value,deadline:deadline.value,priority:Number(priority.value),repeatWeekly:repeat.checked});
@@ -2083,9 +2113,22 @@ function reminderCarousel(){
  const viewport=el('div',undefined,'reminder-window'),track=el('div',undefined,'reminder-track');
  panel.id='reminders';panel.hidden=true;panel.setAttribute('aria-label','Still to schedule');
  panel.setAttribute('aria-roledescription','carousel');
- heading.append(count);bar.append(heading,controls);viewport.append(track);panel.append(bar,viewport);$('tip').after(panel);
+ const speed=el('label',undefined,'reminder-speed'),range=input('range','9'),readout=el('output');
+ const speedKey='weekbook.view.reminderSeconds';
+ range.min='2';range.max='60';range.step='1';range.id='reminderSeconds';
+ range.setAttribute('aria-label','Seconds between reminders');
+ speed.title='Time between automatic advances on this device';
+ try{const saved=Number(localStorage.getItem(speedKey));if(Number.isInteger(saved)&&saved>=2&&saved<=60)range.value=String(saved)}catch{}
+ function showSpeed(){
+   readout.textContent='Every '+range.value+'s';
+   range.setAttribute('aria-valuetext','Every '+range.value+' seconds')
+ }
+ range.oninput=()=>{showSpeed();schedule()};
+ range.onchange=()=>{try{localStorage.setItem(speedKey,range.value)}catch{}};
+ speed.append(readout,range);showSpeed();
+ heading.append(count);bar.append(heading,speed,controls);viewport.append(track);panel.append(bar,viewport);$('tip').after(panel);
  const motion=matchMedia('(prefers-reduced-motion: reduce)');
- let paused=motion.matches,visible=false,items=[],sequence=[],index=0,capacity=3,today='',timer,slide;
+ let paused=motion.matches,visible=false,items=[],sequence=[],index=0,capacity=3,today='',timer,settle;
  const width=()=>panel.clientWidth<550?1:panel.clientWidth<810?2:3;
  const size=()=>Math.min(capacity,items.length);
  function icon(button,label,d){
@@ -2140,32 +2183,51 @@ function reminderCarousel(){
    timer=setTimeout(()=>{
      if(drag||selected||panel.matches(':hover')||track.matches(':focus-within')||document.querySelector('dialog[open]'))schedule();
      else advance(1)
-   },9000)
+   },Number(range.value)*1000)
  }
+ // Native horizontal scrolling keeps trackpad momentum and vertical page scrolling.
+ // A short buffer on each side lets the strip wrap without interrupting a gesture.
+ const buffer=()=>items.length>capacity?capacity:0;
+ function stride(){return (track.clientWidth+10)/Math.max(1,size())}
+ function positionCard(i,smooth=false){
+   viewport.scrollTo({left:(buffer()+i)*stride(),behavior:smooth&&!motion.matches?'smooth':'instant'})
+ }
+ function settleScroll(){
+   clearTimeout(settle);
+   if(!buffer()||drag||track.matches(':focus-within'))return;
+   const raw=Math.round(viewport.scrollLeft/stride())-buffer();
+   if(raw<0||raw>=sequence.length)positionCard(index)
+ }
+ viewport.addEventListener('scroll',()=>{
+   if(!buffer())return;
+   const raw=Math.round(viewport.scrollLeft/stride())-buffer();
+   index=(raw+sequence.length)%sequence.length;
+   clearTimeout(settle);settle=setTimeout(settleScroll,250);
+   schedule()
+ },{passive:true});
+ viewport.addEventListener('scrollend',settleScroll);
  function paint(){
-   slide?.cancel();slide=null;
+   clearTimeout(settle);
    controls.hidden=items.length<2;
-   prev.hidden=next.hidden=pause.hidden=items.length<=capacity;
+   speed.hidden=prev.hidden=next.hidden=pause.hidden=items.length<=capacity;
    track.style.setProperty('--cards',Math.max(1,size()));
-   track.replaceChildren(...Array.from({length:size()},(_,i)=>card(at(i))));
+   const nodes=[],padding=buffer();
+   for(let i=-padding;i<sequence.length+padding;i++){
+     const node=card(sequence[(i+sequence.length)%sequence.length]);
+     if(i<0||i>=sequence.length){node.tabIndex=-1;node.setAttribute('aria-hidden','true')}
+     nodes.push(node)
+   }
+   track.replaceChildren(...nodes);positionCard(index);
    schedule()
  }
  function advance(direction){
-   if(items.length<=capacity)return;
-   const previous=at(direction>0?0:capacity-1);
-   index=(index+direction+sequence.length)%sequence.length;paint();
-   if(motion.matches||!track.animate)return;
-   const extra=card(previous);extra.inert=true;
-   if(direction>0)track.prepend(extra);else track.append(extra);
-   const distance=track.children[1].offsetLeft-track.children[0].offsetLeft;
-   const frames=[{transform:'translateX(0)'},{transform:'translateX(-'+distance+'px)'}];
-   slide=track.animate(direction>0?frames:frames.reverse(),{duration:320,easing:'ease-in-out'});
-   slide.onfinish=()=>extra.remove()
+   if(!buffer())return;
+   positionCard(index+direction,true);schedule()
  }
  function update(schedules){
    today=dateKey(new Date());
    items=data.tasks.filter(t=>{
-     if(t.done||!includeInReminders(t.category||categories[0]))return false;
+     if(t.done||!(t.reminders??includeInReminders(t.category||categories[0])))return false;
      const entries=schedules.get(t.id);
      return !entries||(!nearDate(entries,today,1)&&!nearDate(entries,today,-1))
    }).sort((a,b)=>(a.addedOn||'9999').localeCompare(b.addedOn||'9999'));
