@@ -272,6 +272,69 @@ html #account[data-state="pending"]::before,html[data-mode] #account[data-state=
 @media(pointer:coarse){#pool .reorder{width:30px;min-height:32px}
  #pool summary .reorder{margin-top:-6px}}
 #fields [hidden]{display:none!important}
+#modal:has(.field-pair){width:min(486px,94vw);padding:18px 20px}
+#modal:has(.field-pair) #fields{font-size:.92rem}
+#modal:has(.field-pair) #fields>label,.field-pair,#modal .block-time-row{margin:9px 0}
+.field-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field-pair>label{margin:0;min-width:0;position:relative}
+.field-pair :is(input,select){min-width:0;height:2.5rem;text-overflow:ellipsis}
+.date-unknown:not(:focus-within)>input{color:transparent!important}
+.date-unknown:not(:focus-within)::after{content:'Unknown';position:absolute;left:9px;bottom:1.25rem;
+ transform:translateY(50%);pointer-events:none;color:var(--ink);opacity:.7}
+#fields .task-times{margin:10px 0;gap:6px 12px}
+#fields .task-times label,#fields label.check-line{display:flex;align-items:center;gap:4px}
+#fields .task-times input,#fields .check-line input{margin-left:0}
+#fields .task-actions{font-size:.88rem;gap:6px}
+#fields .task-actions button{padding:6px 9px}
+@media(max-width:480px){
+ #modal:has(.field-pair){padding:15px 12px}
+ .field-pair{gap:8px}
+ .field-pair :is(input,select){padding-inline:4px}
+ .block-time-row>label:first-child{min-width:0;width:43%}
+}
+@media(max-width:355px){.field-pair{grid-template-columns:1fr}}
+@media(max-height:860px){
+ #modal:has(.field-pair){max-height:95dvh;padding-block:13px}
+ #modal:has(.field-pair) h2{margin-bottom:6px}
+ #modal:has(.field-pair) #fields>label,.field-pair,#modal .block-time-row{margin-block:6px}
+ #modal:has(.field-pair) textarea{height:3.7rem}
+ #modal:has(.field-pair) .foot{margin-top:10px}
+ #modal:has(.field-pair) .row{margin-top:6px}
+ #modal:has(.field-pair) .row button{padding:6px 9px}
+}
+@media(max-height:750px) and (min-width:481px){
+ #modal:has(.field-pair) #fields :is(select,input:not([type=checkbox])){height:2.15rem;padding-block:4px}
+ #modal .block-time-row>label:last-child{min-height:2.15rem}
+ #modal .date-unknown:not(:focus-within)::after{bottom:1.075rem}
+ #modal:has(.field-pair) textarea{height:3.25rem}
+}
+#reminders{margin:26px 0 8px;border-top:1px solid var(--line);padding-top:13px;container-type:inline-size}
+#reminders [hidden]{display:none!important}
+.reminder-bar,.reminder-controls,.reminder-meta{display:flex;align-items:center;gap:6px}
+.reminder-bar{flex-wrap:wrap;justify-content:space-between;margin-bottom:9px}
+.reminder-bar h2{font-size:21px;margin:0}
+.reminder-bar small{font:normal .82rem system-ui,sans-serif;margin-left:7px;vertical-align:middle}
+.reminder-controls button{height:30px;min-width:30px;padding:2px 8px;font-size:.82rem}
+.reminder-controls svg{display:block;margin:auto;width:15px;height:15px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.reminder-window{overflow:hidden;padding:4px;margin:-4px}
+.reminder-track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% + 10px)/var(--cards) - 10px);gap:10px}
+#reminders .reminder-card{display:flex;flex-direction:column;align-items:stretch;justify-content:center;
+ gap:3px;text-align:left;padding:7px 13px;min-width:0;border:1px solid var(--line);
+ border-left:4px solid var(--accent,var(--green));background:var(--paper);cursor:grab;min-height:6.15rem}
+#reminders .reminder-card:hover{background:var(--pale)}
+#reminders .reminder-card:active{cursor:grabbing}
+.reminder-card strong{font-size:.95rem;font-weight:600;line-height:1.3;display:-webkit-box;
+ -webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.reminder-card small{font-size:.78rem}
+.reminder-meta{justify-content:space-between}
+.reminder-meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reminder-meta .priority-mark{font-size:.85rem}
+@container (max-width:410px){
+ .reminder-bar h2{font-size:18px}
+ .reminder-controls{gap:4px}
+ .reminder-controls button{padding-inline:5px;height:34px}
+}
+@media print{#reminders{display:none!important}}
 </style></head><body>
 <header><strong><i class="mark"></i>Weekbook <button id="syncPlanner" type="button" title="Sync calendar" aria-label="Sync calendar">⟳</button></strong><div class="tools"><label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette <select id="palette"><option value="forest">Forest</option><option value="graphite">Graphite</option><option value="slate">Slate blue</option><option value="plum">Plum</option></select></label><label title="Change the height of the calendar rows without changing your schedule">Zoom <select id="weekZoom" aria-label="Calendar zoom"><option value="fit">Fit week</option><option value="50">50%</option><option value="65">65%</option><option value="75">75%</option><option value="90">90%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="transfer">Download copy</button><button id="account" hidden>Sign in</button><button id="upgrade">Update a file</button><input id="copyFile" hidden type="file" accept=".html,.htm"></div><small id="status" role="status">Saved on this device</small></header>
 <main><div class="toolbar"><div><h1 id="title"></h1><span id="year" class="muted"></span></div><div class="tools"><button id="today">This week</button><button id="prev" aria-label="Previous week">Previous</button><button id="next" aria-label="Next week">Next</button><button id="undo" disabled>Undo</button><button id="edit">Edit times</button><button id="clearWeek">Clear week</button><button id="clearAll">Clear all</button><button id="print" class="primary">Print</button></div></div>
@@ -299,6 +362,7 @@ const sampleTasks=[
  {id:'meditation',title:'Meditation',category:'Daily habits'}
 ];
 const sampleRule=(title,time,end,days,extra={})=>({id:id(),title,time,end,days,from:week,skip:[],...extra});
+for(const task of sampleTasks)task.addedOn=now;
 const weekdays=[0,1,2,3,4];
 let data={weeks:{},tasks:sampleTasks,events:[
  {id:id(),task:'groceries',category:'One-off tasks',title:'Buy groceries',date:shift(week,3),time:1050,end:1110},
@@ -771,6 +835,9 @@ function settings(category){
  return (data.groupSettings||[]).find(g=>g.name===key)||{name:key,single,archive:single}
 }
 function oneOff(t){return settings(t?.category).archive}
+function includeInReminders(category){
+ return settings(category).reminders??(category!=='Daily habits'&&category!==recurringGroup())
+}
 function groupColourButton(name,initial){
  const row=el('div',undefined,'group-name-row'),label=name.parentElement;
  label.before(row);row.append(label);
@@ -797,13 +864,17 @@ function manageGroup(category){
  schedule.value=cfg.single?'single':'multi';
  const completion=field('When marked complete',select([['archive','Move task to Completed'],['keep','Log completion and keep task available']]));
  completion.value=cfg.archive?'archive':'keep';
+ const reminders=input('checkbox','');reminders.checked=creating||includeInReminders(category);
+ const reminderLabel=el('label',undefined,'check-line');
+ reminderLabel.append(reminders,document.createTextNode('Include in reminder carousel'));$('fields').append(reminderLabel);
  $('save').onclick=()=>{const key=name.value.trim();if((!key||categories.some(c=>c!==category&&c.toLowerCase()===key.toLowerCase())||['routine','dinner','free','new-group','__proto__','constructor','prototype'].includes(key.toLowerCase()))){name.setCustomValidity('Choose a unique group name.');name.reportValidity();name.oninput=()=>name.setCustomValidity('');return}
- data.groupSettings=[...(data.groupSettings||[]).filter(g=>g.name!==category&&g.name!==key),{name:key,colour:colour.value,single:schedule.value==='single',archive:completion.value==='archive'}];
+ data.groupSettings=[...(data.groupSettings||[]).filter(g=>g.name!==category&&g.name!==key),{name:key,colour:colour.value,single:schedule.value==='single',archive:completion.value==='archive',reminders:reminders.checked}];
  if(creating)data.groupOrder=[...categories,key];else if(key!==category)renameGroup(category,key);finish();if(creating)$('newGroup').value=key};
  if(name)name.focus()
 }
-function addBlockTask(block){
+function addBlockTask(block,addedOn=dateKey(new Date())){
  const task={id:id(),title:block.title,category:block.category,description:block.description||'',location:block.location||'',priority:blockPriority(block)};
+ if(addedOn)task.addedOn=addedOn;
  data.tasks.push(task);block.task=task.id;delete block.sourceTask
 }
 function linked(e){return data.tasks.find(t=>t.id===e.task)}
@@ -934,6 +1005,7 @@ for(const {t,e,log} of finished){
 $('completed').querySelector('summary').textContent='Completed ('+finished.length+')';
 $('completed').hidden=false;
 $('tip').textContent=selected?'Choose a time slot to place your task. ':'Click a slot to add a block. Ctrl or Shift-click blocks to move or resize them together. Esc clears the selection.';if(selected)$('tip').append(btn('Cancel',()=>{selected=null;render()}));
+reminders.update(schedules);
 layoutWeek()}
 
 function removeListTask(task){
@@ -1069,9 +1141,18 @@ function notes(value){const n=el('textarea');n.rows=3;n.value=value||'';return f
 function typeField(value){const n=field('Type',select(categories.map(c=>[c,c])));n.value=value||categories[0];return n}
 const priorities=[['0','None'],['1','! High'],['2','!! Super high']];
 $('newPriority').replaceChildren(...priorities.map(([v,label])=>new Option(label,v)));
+function pairFields(left,right){
+ const pair=el('div',undefined,'field-pair');
+ left.parentElement.before(pair);pair.append(left.parentElement,right.parentElement)
+}
 function taskEditor(t){dialog('Edit task');const title=field('Task',input('text',t.title)),description=notes(t.description),category=typeField(t.category);const priority=field('Priority',select(priorities));priority.value=String(t.priority||0);
+ pairFields(category,priority);
+ const added=field('Date added',input('date',t.addedOn)),deadline=field('Deadline',input('date',t.deadline));
+ added.max=dateKey(new Date());added.title='When you added this task. Leave blank if unknown.';
+ deadline.title='Optional deadline';
+ added.oninput=()=>added.parentElement.classList.toggle('date-unknown',!added.value);
+ added.oninput();pairFields(added,deadline);
  const location=locationField(t.location);
- const deadline=field('Deadline (optional)',input('date',t.deadline));
  const taskTimes=el('div',undefined,'task-times');
  $('fields').append(taskTimes);
  function displayTime(label,checked){
@@ -1080,11 +1161,24 @@ function taskEditor(t){dialog('Edit task');const title=field('Task',input('text'
  }
  const startLabel=displayTime('Include start time',t.includeStart);
  const endLabel=displayTime('Include end time',t.includeEnd);
- if(!t.done)$('fields').append(btn('Delete from task list',()=>removeListTask(t)));
- const repeat=field('Repeat weekly when scheduled',input('checkbox',''));repeat.checked=!!t.repeatWeekly;
- if(!t.done&&!oneOff(t))$('fields').append(btn('Finish whole task',()=>{stamp(t,true);finish()}));if(!t.done)$('fields').append(btn('Schedule',()=>{if(!title.value.trim())return title.focus();$('save').click();if($('modal').open)return;selected={task:t.id};render();document.querySelector('.sheet').scrollIntoView({block:'nearest'});document.querySelector('td.active')?.focus({preventScroll:true})}));
+ const repeat=displayTime('Repeat weekly when scheduled',t.repeatWeekly);
+ if(!t.done){
+   const actions=el('div',undefined,'row task-actions');$('fields').append(actions);
+   actions.append(btn('Schedule',()=>{if(!title.value.trim())return title.focus();$('save').click();if($('modal').open)return;selected={task:t.id};render();document.querySelector('.sheet').scrollIntoView({block:'nearest'});document.querySelector('td.active')?.focus({preventScroll:true})}));
+   if(!oneOff(t))actions.append(btn('Finish whole task',()=>{stamp(t,true);finish()}));
+   actions.append(btn('Delete from task list',()=>removeListTask(t)))
+ }
  $('save').onclick=()=>{const name=title.value.trim();if(!name)return title.focus();
- Object.assign(t,{includeStart:startLabel.checked,includeEnd:endLabel.checked,title:name,location:location.value.trim(),description:description.value,category:category.value,deadline:deadline.value,priority:Number(priority.value),repeatWeekly:repeat.checked});data.events.filter(e=>e.task===t.id).forEach(e=>Object.assign(e,{title:name,category:t.category}));finish()}}
+   if(!added.reportValidity()||!deadline.reportValidity())return;
+   if(added.value)t.addedOn=added.value;else delete t.addedOn;
+   const rename=name!==t.title,retype=category.value!==(t.category||categories[0]);
+   Object.assign(t,{includeStart:startLabel.checked,includeEnd:endLabel.checked,title:name,location:location.value.trim(),description:description.value,category:category.value,deadline:deadline.value,priority:Number(priority.value),repeatWeekly:repeat.checked});
+   for(const e of data.events)if(e.task===t.id){
+     if(rename)e.title=name;
+     if(retype)e.category=t.category
+   }
+   finish()
+ }}
 function styleOf(e){return e.blockType==='free'?'routine':e.blockType??(e.title.trim().toLowerCase()==='dinner'?'dinner':e.rule?'routine':'')}
 function blockTypeLabel(e){
  const style=styleOf(e);
@@ -1355,11 +1449,16 @@ function select(options){const s=el('select');options.forEach(([value,label])=>s
 function editor(e){dialog(e.id?'Edit block':'Add a block');const title=field('Activity',input('text',e.title));title.placeholder='e.g. Go for a walk';title.maxLength=180;
 if(e.id&&e.time>=0){const sameDay=forDate(e.date),axis=timeAxis(allEvents().concat(sameDay)),endOf=x=>x.end??axis.edges[axis.starts.findLastIndex(t=>t<=x.time)+1];const others=sameDay.filter(x=>x.id!==e.id&&x.time>=0&&x.time<endOf(e)&&endOf(x)>e.time);if(others.length){const switcher=field('Overlapping blocks',select([['','Choose another block'],...others.map(x=>[x.id,x.title+' · '+clock(x.time)])]));switcher.onchange=()=>{const target=others.find(x=>x.id===switcher.value);if(target){$('modal').close();editor(target)}}}}
 const originalGroup=e.category;
+const category=field('Type',select([['routine','Routine'],['dinner','Grey stripes'],...categories.map(c=>[c,c])]));
+category.value=styleOf(e)==='dinner'?'dinner':e.category||(e.task?categories[0]:'routine');
 const priority=field('Priority',select(priorities));priority.value=String(blockPriority(e));
+pairFields(category,priority);
 const location=locationField(e.location);const includeStart=field('Include start time',input('checkbox',''));includeStart.checked=!!e.includeStart;
 const convertEnd=legacyEndCaption(e)&&e.showCaption!==false;
 const includeEnd=field('Include end time',input('checkbox',''));includeEnd.checked=!!e.includeEnd||convertEnd;
-const description=notes(convertEnd?'':e.description);description.placeholder='Optional description';const show=field('Show description on calendar',input('checkbox',''));show.checked=e.showCaption!==false;const category=field('Type',select([['routine','Routine'],['dinner','Grey stripes'],...categories.map(c=>[c,c])]));category.value=styleOf(e)==='dinner'?'dinner':e.category||(e.task?categories[0]:'routine');const date=field('Day',input('date',e.date)),time=field('Starts at',input('time',e.time<0?'':hh(e.time))),end=field('Ends at',input('time',e.time<0?'':hh(e.end??slotEnd(e.date,e.time))));
+const description=notes(convertEnd?'':e.description);description.placeholder='Optional description';const show=field('Show description on calendar',input('checkbox',''));show.checked=e.showCaption!==false;
+show.parentElement.className='check-line';show.parentElement.prepend(show);
+const date=field('Day',input('date',e.date)),time=field('Starts at',input('time',e.time<0?'':hh(e.time))),end=field('Ends at',input('time',e.time<0?'':hh(e.end??slotEnd(e.date,e.time))));
 time.required=true;
 for(const [clockInput,toggle] of [[time,includeStart],[end,includeEnd]]){
  const pair=el('div',undefined,'block-time-row');toggle.parentElement.before(pair);toggle.parentElement.prepend(toggle);pair.append(clockInput.parentElement,toggle.parentElement)
@@ -1371,6 +1470,7 @@ const rule=repeatsNext(e)?weeklyRule(e):null,anchor=repeatDate(e);
 const mode=field('Repeat',select(rule?
  [['weekly','Weekly'],['repeat','Change repeat days…'],['stop','End repeat after this occurrence']]:
  [['once','Once'],['repeat','Weekly on selected days']]));
+pairFields(date,mode);
 const hint=el('small');$('fields').append(hint);
 const group=el('fieldset');group.append(el('legend','Repeat on'));
 const activeDays=rule?rule.days.filter(i=>{
@@ -1417,12 +1517,12 @@ function finish(){if($('modal').open)$('modal').close();selected=null;commit()}
 function unschedule(e){
  removeOccurrence(e);const task=data.tasks.find(t=>t.id===(e.task||e.sourceTask));
  if(task){if(task.done)stamp(task,false)}
- else data.tasks.push({id:id(),location:e.location||'',title:e.title,description:e.description,category:e.category,done:false});
+ else data.tasks.push({id:id(),addedOn:dateKey(new Date()),location:e.location||'',title:e.title,description:e.description,category:e.category,done:false});
  finish()
 }
 
 $('inbox').ondragover=ev=>{if(drag?.event)ev.preventDefault()};$('inbox').ondrop=ev=>{if(drag?.event){ev.preventDefault();unschedule(drag.event);drag=null}};
-$('capture').onsubmit=ev=>{ev.preventDefault();const names=$('entry').value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);if(!names.length)return;data.tasks.push(...names.map(title=>({id:id(),title,category:$('newGroup').value,priority:Number($('newPriority').value),done:false})));$('entry').value='';$('newPriority').value='0';commit();showCapture(false)};
+$('capture').onsubmit=ev=>{ev.preventDefault();const names=$('entry').value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);if(!names.length)return;const addedOn=dateKey(new Date());data.tasks.push(...names.map(title=>({id:id(),title,addedOn,category:$('newGroup').value,priority:Number($('newPriority').value),done:false})));$('entry').value='';$('newPriority').value='0';commit();showCapture(false)};
 $('entry').onkeydown=ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();$('capture').requestSubmit()}};
 function showCapture(open){
  const toggle=$('toggleCapture');$('capture').hidden=!open;
@@ -1962,9 +2062,135 @@ function welcome(){
  const foot=el('div',undefined,'foot');foot.append(btn('Open my week',()=>panel.close(),'primary'));
  panel.append(steps,foot);document.body.append(panel);panel.onclose=()=>{panel.remove();$('toggleCapture').focus()};openPlannerDialog(panel)
 }
+// Use local calendar dates, including across daylight-saving changes.
+function reminderAge(task,today){
+ return task.addedOn?Math.round((Date.parse(today)-Date.parse(task.addedOn))/86400000):null
+}
+function reminderDate(task,today){
+ const age=reminderAge(task,today);
+ if(!Number.isFinite(age))return '';
+ const date=new Date(task.addedOn+'T12:00:00');
+ const fmt={day:'numeric',month:'short'};
+ if(task.addedOn.slice(0,4)!==today.slice(0,4))fmt.year='numeric';
+ const added='Added '+date.toLocaleDateString('en-GB',fmt);
+ if(age<5)return added;
+ const weeks=Math.floor(age/7);
+ return added+' · '+(weeks?weeks+' week'+(weeks===1?'':'s'):age+' days')+' ago'
+}
+function reminderCarousel(){
+ const panel=el('section'),bar=el('div',undefined,'reminder-bar'),heading=el('h2','Still to schedule');
+ const count=el('small'),controls=el('div',undefined,'reminder-controls');
+ const viewport=el('div',undefined,'reminder-window'),track=el('div',undefined,'reminder-track');
+ panel.id='reminders';panel.hidden=true;panel.setAttribute('aria-label','Still to schedule');
+ panel.setAttribute('aria-roledescription','carousel');
+ heading.append(count);bar.append(heading,controls);viewport.append(track);panel.append(bar,viewport);$('tip').after(panel);
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let paused=motion.matches,visible=false,items=[],sequence=[],index=0,capacity=3,today='',timer,slide;
+ const width=()=>panel.clientWidth<550?1:panel.clientWidth<810?2:3;
+ const size=()=>Math.min(capacity,items.length);
+ function icon(button,label,d){
+   button.title=label;button.setAttribute('aria-label',label);
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('viewBox','0 0 16 16');svg.setAttribute('aria-hidden','true');
+   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',d);
+   svg.append(path);button.replaceChildren(svg)
+ }
+ const shuffle=btn('Shuffle',()=>{
+   const seen=new Set(Array.from({length:size()},(_,i)=>at(i)));
+   const shuffled=items.slice();
+   for(let i=shuffled.length-1;i>0;i--){
+     const j=Math.floor(Math.random()*(i+1));
+     [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]
+   }
+   shuffled.sort((a,b)=>Number(seen.has(a))-Number(seen.has(b)));
+   if(shuffled[0]===at(0))shuffled.push(shuffled.shift());
+   setSequence(shuffled);paint()
+ });
+ shuffle.title='Show a different mix of tasks';
+ const prev=btn('',()=>advance(-1)),next=btn('',()=>advance(1));
+ const pause=btn('',()=>{paused=!paused;playState();schedule()});
+ icon(prev,'Previous task','M10 3 5 8l5 5');icon(next,'Next task','M6 3l5 5-5 5');
+ function playState(){icon(pause,paused?'Play reminders':'Pause reminders',paused?'M5 3l8 5-8 5Z':'M5 3v10m6-10v10')}
+ controls.append(shuffle,prev,pause,next);playState();
+ motion.addEventListener('change',()=>{paused=motion.matches;playState();schedule()});
+ function setSequence(list){
+   sequence=list.slice();index=0;
+   // Give the longest-waiting task one extra turn when it can be spaced
+   // far enough from its first appearance to avoid duplicate cards.
+   if(list.length>=2*capacity&&reminderAge(list[0],today)>=5)
+     sequence.splice(Math.ceil(list.length/2),0,list[0])
+ }
+ function at(offset){return sequence.length?sequence[(index+offset+sequence.length)%sequence.length]:null}
+ function card(task){
+   const category=task.category||categories[0],date=reminderDate(task,today);
+   const button=btn('',()=>taskEditor(task),'reminder-card'),meta=el('span',undefined,'reminder-meta');
+   labelColour(button,category);meta.append(el('small',category));
+   if(task.priority){
+     const mark=el('span',task.priority===2?'!!':'!','priority-mark');
+     mark.setAttribute('aria-label',task.priority===2?'Super high priority':'High priority');meta.append(mark)
+   }
+   button.append(meta,el('strong',task.title));
+   if(date)button.append(el('small',date));
+   button.title=task.title+' · Click to edit or drag onto the calendar';
+   startDrag(button,{task:task.id});return button
+ }
+ function schedule(){
+   clearTimeout(timer);
+   if(paused||panel.hidden||!visible||document.hidden||items.length<=capacity)return;
+   timer=setTimeout(()=>{
+     if(drag||selected||panel.matches(':hover')||track.matches(':focus-within')||document.querySelector('dialog[open]'))schedule();
+     else advance(1)
+   },9000)
+ }
+ function paint(){
+   slide?.cancel();slide=null;
+   controls.hidden=items.length<2;
+   prev.hidden=next.hidden=pause.hidden=items.length<=capacity;
+   track.style.setProperty('--cards',Math.max(1,size()));
+   track.replaceChildren(...Array.from({length:size()},(_,i)=>card(at(i))));
+   schedule()
+ }
+ function advance(direction){
+   if(items.length<=capacity)return;
+   const previous=at(direction>0?0:capacity-1);
+   index=(index+direction+sequence.length)%sequence.length;paint();
+   if(motion.matches||!track.animate)return;
+   const extra=card(previous);extra.inert=true;
+   if(direction>0)track.prepend(extra);else track.append(extra);
+   const distance=track.children[1].offsetLeft-track.children[0].offsetLeft;
+   const frames=[{transform:'translateX(0)'},{transform:'translateX(-'+distance+'px)'}];
+   slide=track.animate(direction>0?frames:frames.reverse(),{duration:320,easing:'ease-in-out'});
+   slide.onfinish=()=>extra.remove()
+ }
+ function update(schedules){
+   today=dateKey(new Date());
+   items=data.tasks.filter(t=>{
+     if(t.done||!includeInReminders(t.category||categories[0]))return false;
+     const entries=schedules.get(t.id);
+     return !entries||(!nearDate(entries,today,1)&&!nearDate(entries,today,-1))
+   }).sort((a,b)=>(a.addedOn||'9999').localeCompare(b.addedOn||'9999'));
+   const old=at(0)?.id;
+   panel.hidden=!items.length;count.textContent=String(items.length);
+   capacity=width();setSequence(items);
+   index=Math.max(0,sequence.findIndex(t=>t.id===old));paint()
+ }
+ new ResizeObserver(()=>{
+   if(!panel.hidden&&capacity!==width()){capacity=width();setSequence(items);paint()}
+ }).observe(panel);
+ function refreshAge(){
+   if(!visible||document.hidden||drag||track.matches(':focus-within'))return;
+   const current=dateKey(new Date());
+   if(current!==today){today=current;paint()}
+ }
+ new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;refreshAge();schedule()}).observe(panel);
+ document.addEventListener('visibilitychange',()=>{refreshAge();schedule()});
+ setInterval(refreshAge,60000);
+ return {update}
+}
+const reminders=reminderCarousel();
 const existingGroups=data.groupOrder||[...baseCategories,...(data.customGroups||[]),...data.tasks.map(t=>t.category).filter(Boolean)];
  for(const block of data.events){
-   if(!block.task&&!block.sourceTask&&!block.done&&!block.hideFromPool&&existingGroups.includes(block.category))addBlockTask(block)
+   if(!block.task&&!block.sourceTask&&!block.done&&!block.hideFromPool&&existingGroups.includes(block.category))addBlockTask(block,data.tasks===sampleTasks?now:null)
  }
 let readyForFirstSave=false;
 $('account').hidden=!hosted;
