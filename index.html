@@ -2115,13 +2115,16 @@ function reminderCarousel(){
  panel.setAttribute('aria-roledescription','carousel');
  const speed=el('label',undefined,'reminder-speed'),range=input('range','9'),readout=el('output');
  const speedKey='weekbook.view.reminderSeconds';
- range.min='2';range.max='60';range.step='1';range.id='reminderSeconds';
+ range.min='1';range.max='30';range.step='1';range.id='reminderSeconds';
  range.setAttribute('aria-label','Seconds between reminders');
  speed.title='Time between automatic advances on this device';
- try{const saved=Number(localStorage.getItem(speedKey));if(Number.isInteger(saved)&&saved>=2&&saved<=60)range.value=String(saved)}catch{}
+ try{
+   const saved=Number(localStorage.getItem(speedKey));
+   if(Number.isInteger(saved)&&saved>=Number(range.min))range.value=String(Math.min(saved,Number(range.max)))
+ }catch{}
  function showSpeed(){
    readout.textContent='Every '+range.value+'s';
-   range.setAttribute('aria-valuetext','Every '+range.value+' seconds')
+   range.setAttribute('aria-valuetext',range.value==='1'?'Every second':'Every '+range.value+' seconds')
  }
  range.oninput=()=>{showSpeed();schedule()};
  range.onchange=()=>{try{localStorage.setItem(speedKey,range.value)}catch{}};
