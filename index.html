@@ -25,7 +25,7 @@
 .group>summary{font-weight:600;padding:8px 0}.group>summary:after{content:'';display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:50%;margin-left:7px}.new-group{display:flex;align-items:center;gap:6px;margin:6px 0 8px;font-size:.88rem}.new-group select{min-width:0;flex:1}.item[data-type]{border-left:3px solid var(--accent);padding-left:4px!important}
 table{--slot:76px}#body tr:not([data-minute="-1"]){height:var(--slot)}#body td{height:var(--slot);padding:0}#body .timed{position:absolute;z-index:1;margin:0;display:block;text-align:left;align-content:start;overflow:hidden;padding:2px 5px 6px;line-height:1.13;min-height:0}#body .timed small{line-height:1.1}#body .timed:focus-visible{z-index:3}.timed .grip{height:6px}
 @media print{table{--slot:12mm}#body .timed{padding:1px 3px;print-color-adjust:exact}}
-[data-type="4"]{--accent:#be746d;--tint:#f5e1dd;--shade:#543532}[data-type="5"]{--accent:#4a9891;--tint:#dceeea;--shade:#234742}[data-type="6"]{--accent:#7887b6;--tint:#e5e8f4;--shade:#333b55}[data-type="7"]{--accent:#ae7794;--tint:#f1e4eb;--shade:#4d3544}.group summary .gear{float:right;border:0;background:transparent;color:var(--ink);font-size:1.1rem;line-height:1;padding:2px 5px}.block.timed:hover,.block.timed:focus-visible{outline:2px solid var(--accent,#87988b);outline-offset:-2px;z-index:4}#archive .item span small{display:block}dialog .copy-list label{display:flex;align-items:baseline;gap:7px;margin:5px 0}.block-frame{position:relative}.block-frame>.block.timed{inset:0;width:100%;height:100%}.block-actions{display:none;position:absolute;z-index:6;inset:0;pointer-events:none;font-size:12px;line-height:1.1}.block-actions>label,.block-actions>button{position:absolute;right:1px;pointer-events:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}.block-actions label{bottom:1px;display:flex;align-items:center;gap:2px;padding-right:3px;cursor:pointer}.block-actions>button{top:0}.block-actions input{margin:2px}.block-actions button{padding:1px 4px;font-size:16px}.block-frame:hover>.block-actions,.block-frame:focus-within>.block-actions{display:flex}#layerMenu{position:fixed;margin:0;width:max-content;padding:4px}#layerMenu button{display:block;width:100%;text-align:left;border:0}#layerMenu::backdrop{background:transparent}@media(hover:none){.block-frame:focus-within>.block-actions{display:flex}}@media print{.block-actions{display:none!important}}.priority-mark{font-weight:750;color:#8d381e}html[data-mode=dark] .priority-mark{color:#ffc19d}#pool .item[data-priority]{border-radius:4px;margin:3px 0}
+[data-type="4"]{--accent:#be746d;--tint:#f5e1dd;--shade:#543532}[data-type="5"]{--accent:#4a9891;--tint:#dceeea;--shade:#234742}[data-type="6"]{--accent:#7887b6;--tint:#e5e8f4;--shade:#333b55}[data-type="7"]{--accent:#ae7794;--tint:#f1e4eb;--shade:#4d3544}.group summary .gear{float:right;border:0;background:transparent;color:var(--ink);font-size:1.1rem;line-height:1;padding:2px 5px}.block.timed:hover,.block.timed:focus-visible{outline:2px solid var(--accent,#87988b);outline-offset:-2px;z-index:4}.archive-list .item span small{display:block}dialog .copy-list label{display:flex;align-items:baseline;gap:7px;margin:5px 0}.block-frame{position:relative}.block-frame>.block.timed{inset:0;width:100%;height:100%}.block-actions{display:none;position:absolute;z-index:6;inset:0;pointer-events:none;font-size:12px;line-height:1.1}.block-actions>label,.block-actions>button{position:absolute;right:1px;pointer-events:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}.block-actions label{bottom:1px;display:flex;align-items:center;gap:2px;padding-right:3px;cursor:pointer}.block-actions>button{top:0}.block-actions input{margin:2px}.block-actions button{padding:1px 4px;font-size:16px}.block-frame:hover>.block-actions,.block-frame:focus-within>.block-actions{display:flex}#layerMenu{position:fixed;margin:0;width:max-content;padding:4px}#layerMenu button{display:block;width:100%;text-align:left;border:0}#layerMenu::backdrop{background:transparent}@media(hover:none){.block-frame:focus-within>.block-actions{display:flex}}@media print{.block-actions{display:none!important}}.priority-mark{font-weight:750;color:#8d381e}html[data-mode=dark] .priority-mark{color:#ffc19d}#pool .item[data-priority]{border-radius:4px;margin:3px 0}
 #pool .item[data-priority="1"]{background:#faf0d9;--badge-ink:#80550b;--badge-fill:transparent;--badge-border:#a57a2b}
 #pool .item[data-priority="2"]{background:#f8e1dc;--badge-ink:#fff;--badge-fill:#953d32;--badge-border:#953d32}
 html[data-mode=dark] #pool .item[data-priority="1"]{background:#383324;--badge-ink:#f5d894;--badge-border:#b39a60}
@@ -34,14 +34,22 @@ html[data-mode=dark] #pool .item[data-priority="2"]{background:#49302d;--badge-f
 #pool .item[data-priority="2"] button{font-weight:700}
 #pool .item[data-priority] small{font-weight:400}
 #pool .priority-mark{display:inline-grid;place-items:center;min-width:1.5em;height:1.45em;vertical-align:.08em;border:1px solid var(--badge-border);border-radius:4px;background:var(--badge-fill);color:var(--badge-ink);font:750 .78rem/1 system-ui,sans-serif}.inbox-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none}.inbox-heading h2{margin:0}.inbox-heading button{font-size:.875rem;white-space:nowrap}.inbox-heading+#capture{margin-top:12px}#capture[hidden]{display:none}
-#completed > summary{font-weight:600;padding-block:5px}
-#archive{margin-inline-start:5px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
-#archive:empty{display:none}
-#archive > .group{margin-top:2px;border-bottom:0}
-#archive > .group > summary{font-size:.88em;font-weight:400;padding-block:5px}
-#archive > .group > summary::after{width:7px;height:7px;margin-inline-start:5px}
-#archive .item{margin-inline-start:12px;font-size:.88em}
-#archive .item small{font-size:.92em;line-height:1.35}
+.archive-section > summary{font-weight:600;padding-block:5px}
+.archive-list{margin-inline-start:5px;padding-inline-start:10px;border-inline-start:1px solid var(--line)}
+.archive-list:empty{display:none}
+.archive-list > .group{margin-top:2px;border-bottom:0}
+.archive-list > .group > summary{font-size:.88em;font-weight:400;padding-block:5px}
+.archive-list > .group > summary::after{width:7px;height:7px;margin-inline-start:5px}
+.archive-list .item{margin-inline-start:12px;font-size:.88em}
+.archive-list .item small{font-size:.92em;line-height:1.35}
+#cancelledArchive .item span{flex:1;min-width:0;overflow-wrap:anywhere}
+#cancelledArchive .item button{flex:none;font-size:.92em;text-decoration:underline;text-underline-offset:3px}
+#body .block.cancelled-block{border-left-style:dashed;filter:grayscale(.85);opacity:.8}
+#body .cancelled-label{font-size:.88em;font-weight:600;display:block}
+@container (max-height:46px) or (max-width:90px){
+ #body .cancelled-label{display:inline;font-size:0}
+ #body .cancelled-label::before{content:"⊘ ";font-size:12px}
+}
 @media screen{
 html[data-palette=graphite]{--h:0;--s:0%}
 html[data-palette=slate]{--h:215;--s:28%}
@@ -175,8 +183,8 @@ dialog>.dialog-close{position:absolute;right:10px;top:10px;padding:0;width:32px;
  #inbox .group .gear{font-size:max(15px,1.1em)}
  #pool .item button small,#inbox #pool .item button.scheduled{font-size:max(11px,.87em)}
  #pool .item .priority-mark{font-size:max(10px,.8em)}
- #inbox #archive .item,#archive>.group>summary{font-size:max(11px,.88em)}
- #archive .item small{font-size:max(10px,.92em)}
+ #inbox .archive-list .item,.archive-list>.group>summary{font-size:max(11px,.88em)}
+ .archive-list .item small{font-size:max(10px,.92em)}
  @media(pointer:coarse){#inbox .item button{min-height:34px}}
  .sheet #body th.time{padding:3px 5px 0 8px;white-space:nowrap}
  #body .timed{align-content:safe center}
@@ -352,7 +360,7 @@ html[data-mode=dark] .reminder-speed input{accent-color:var(--ink)}
 <header><strong><i class="mark"></i>Weekbook <button id="syncPlanner" type="button" title="Sync calendar" aria-label="Sync calendar">⟳</button></strong><div class="tools"><label>Theme <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><label>Palette <select id="palette"><option value="forest">Forest</option><option value="graphite">Graphite</option><option value="slate">Slate blue</option><option value="plum">Plum</option></select></label><label title="Change the height of the calendar rows without changing your schedule">Zoom <select id="weekZoom" aria-label="Calendar zoom"><option value="fit">Fit week</option><option value="50">50%</option><option value="65">65%</option><option value="75">75%</option><option value="90">90%</option><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label><button id="transfer">Download copy</button><button id="account" hidden>Sign in</button><button id="upgrade">Update a file</button><input id="copyFile" hidden type="file" accept=".html,.htm"></div><small id="status" role="status">Saved on this device</small></header>
 <main><div class="toolbar"><div><h1 id="title"></h1><span id="year" class="muted"></span></div><div class="tools"><button id="today">This week</button><button id="prev" aria-label="Previous week">Previous</button><button id="next" aria-label="Next week">Next</button><button id="undo" disabled>Undo</button><button id="edit">Edit times</button><button id="clearWeek">Clear week</button><button id="clearAll">Clear all</button><button id="print" class="primary">Print</button></div></div>
 <div class="phone"><label>Day <select id="day"></select></label></div>
-<div class="layout"><aside id="inbox"><div class="inbox-heading"><h2>Task list</h2><button type="button" id="toggleCapture" aria-expanded="false" aria-controls="capture">+ Add task</button></div><form id="capture" hidden><textarea id="entry" rows="2" placeholder="Add a task or paste a list…" aria-label="New tasks"></textarea><label class="new-group">Group <select id="newGroup"></select></label><label class="new-group">Priority <select id="newPriority"></select></label><button class="primary">Add to list</button></form><label class="grouping"><input type="checkbox" id="grouped"> Group by type</label><div class="task-scroll" role="region" aria-label="Tasks" tabindex="0"><div id="pool"></div><details id="completed"><summary>Completed</summary><div id="archive"></div></details></div></aside><section><div class="sheet"><table aria-label="Weekly schedule"><thead id="head"></thead><tbody id="body"></tbody></table></div><p class="muted" id="tip" aria-live="polite"></p></section></div></main>
+<div class="layout"><aside id="inbox"><div class="inbox-heading"><h2>Task list</h2><button type="button" id="toggleCapture" aria-expanded="false" aria-controls="capture">+ Add task</button></div><form id="capture" hidden><textarea id="entry" rows="2" placeholder="Add a task or paste a list…" aria-label="New tasks"></textarea><label class="new-group">Group <select id="newGroup"></select></label><label class="new-group">Priority <select id="newPriority"></select></label><button class="primary">Add to list</button></form><label class="grouping"><input type="checkbox" id="grouped"> Group by type</label><div class="task-scroll" role="region" aria-label="Tasks" tabindex="0"><div id="pool"></div><details id="completed" class="archive-section"><summary>Completed</summary><div id="archive" class="archive-list"></div></details><details id="cancelled" class="archive-section"><summary>Cancelled</summary><div id="cancelledArchive" class="archive-list"></div></details></div></aside><section><div class="sheet"><table aria-label="Weekly schedule"><thead id="head"></thead><tbody id="body"></tbody></table></div><p class="muted" id="tip" aria-live="polite"></p></section></div></main>
 <style>@media(max-width:800px){.layout>section{width:100%}.layout .daycol{display:none}.layout .daycol.active{display:table-cell}}@media print{.layout .daycol{display:table-cell!important}}</style>
 <dialog id="layerMenu" aria-label="Calendar actions"></dialog><dialog id="modal"><h2 id="heading"></h2><div id="fields"></div><div class="foot"><button id="cancel">Close</button><button class="primary" id="save">Save</button></div></dialog><script>
 'use strict';
@@ -650,7 +658,9 @@ function layerMenu(ev,e,date=e?.date,time=e?.time){
    const item=btn(label,()=>{menu.close();run()});item.disabled=disabled;menu.append(item)
  }
  if(e){
-   action(isDone(e)?'Mark unfinished':'Mark as completed',()=>completeBlock(e));
+   const cancelled=cancelledTask(e);
+   if(cancelled)action('Restore task',()=>restoreTask(cancelled));
+   else action(isDone(e)?'Mark unfinished':'Mark as completed',()=>completeBlock(e));
    action('Cut',()=>captureBlocks([e],true));
    action('Copy',()=>captureBlocks([e],false))
  }
@@ -689,7 +699,7 @@ function place(payload,date,time){if(!payload)return;
    const event=payload.event;
    if(event.date===date&&event.time===time)return;
    applyBlockMoves([{event,date,time,end:detached(event,date,time).end}]);return
- }else{const t=data.tasks.find(t=>t.id===payload.task);if(!t)return;if(t.repeatWeekly){
+ }else{const t=data.tasks.find(t=>t.id===payload.task);if(!t||!pendingTask(t))return;if(t.repeatWeekly){
  const active=data.rules.find(r=>r.sourceTask===t.id&&r.time===time&&ruleOccurs(r,date));
  if(!active)data.rules.push(weeklyBlock(taskBlock(t,date,time),date,[dow(date)]));
  selected=null;commit();return}
@@ -892,6 +902,47 @@ function addBlockTask(block,addedOn=dateKey(new Date())){
 }
 function linked(e){return data.tasks.find(t=>t.id===e.task)}
 function isDone(e){return !!(e.done||(e.task&&oneOff(linked(e))&&linked(e)?.done))}
+function pendingTask(t){return !t.done&&!t.cancelledAt}
+// Resolve both individual blocks and weekly occurrences without rewriting the series.
+function cancelledTask(e){
+ const taskId=e.task||e.sourceTask;
+ if(!taskId||e.done)return null;
+ const t=data.tasks.find(t=>t.id===taskId);
+ return t?.cancelledAt?t:null
+}
+function cancelTask(t){
+ t.cancelledAt=new Date().toISOString();
+ $('cancelled').open=false;
+ for(const group of $('cancelledArchive').children)group.open=false;
+ finish()
+}
+function restoreTask(t){
+ delete t.cancelledAt;
+ finish()
+}
+function markListTask(t,done=true){
+ if(done&&!oneOff(t)){
+   const log={id:id(),title:t.title,task:t.id,description:t.description??'',category:t.category};
+   stamp(log,true);(data.completionLog??=[]).push(log)
+ }else stamp(t,done);
+ finish()
+}
+function taskFromRule(rule){
+ // Older weekly rows may have no task record. Keep their order and original schedule.
+ const task={id:rule.id,title:rule.title,category:rule.category,description:rule.description||'',
+   location:rule.location||'',priority:blockPriority(rule),includeStart:rule.includeStart,
+   includeEnd:rule.includeEnd,repeatWeekly:true};
+ data.tasks.push(task);rule.sourceTask=task.id;
+ return task
+}
+function taskMenu(ev,links,resolve,remove){
+ ev.preventDefault();
+ const menu=$('layerMenu');
+ const action=(label,run)=>btn(label,()=>{menu.close();run()});
+ menu.replaceChildren(...links(),action('Mark as completed',()=>markListTask(resolve())),
+   action('Cancel task',()=>cancelTask(resolve())),action('Delete from task list',remove));
+ showMenu(menu,ev)
+}
 function stamp(record,done){if(done){$('completed').open=false;for(const group of $('archive').children)group.open=false}delete record.completionDetails;record.done=done;record.completedAt=done?new Date().toISOString():null}
 function whenDone(r){return r.completedAt?new Date(r.completedAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'Date unrecorded'}
 function completeBlock(e){
@@ -928,15 +979,19 @@ $('body').replaceChildren(...labels.map(time=>{
  const frame=el('div',undefined,'block-frame');const e=p.event,type=styleOf(e);frame.style.zIndex=String(1+[...new Set(events[i].map(layer))].sort((a,b)=>a-b).indexOf(layer(e)));frame.oncontextmenu=ev=>layerMenu(ev,e);const block=btn(e.title,ev=>{ev.stopPropagation();if(e.time>=0&&(ev.ctrlKey||ev.metaKey||ev.shiftKey)){togglePicked(e,block);return}
  clearPicked();if(selected)place(selected,date,time);else editor(e)},'block '+type+(isDone(e)?' done':''));
  if(type!=='dinner')labelColour(block,e.category||linked(e)?.category||(e.task?categories[0]:null));
- const priority=blockPriority(e);
+ const priority=blockPriority(e),cancelled=cancelledTask(e);
  if(priority){block.dataset.priority=priority;block.prepend(el('strong',priority===2?'!!':'!','priority-mark'),document.createTextNode(' '))}
+ if(cancelled){
+   block.classList.add('cancelled-block');
+   block.prepend(el('span','Cancelled','cancelled-label'))
+ }
  if(time>=0){
    const title=el('span',undefined,'short-title');
    title.append(...block.childNodes);block.append(title)
  }
  const finishTime=e.end??(time>=0?axis.edges[axis.starts.indexOf(time)+1]:null);
  renderCaptions(block,e,e.time,finishTime);
- block.title=[e.title,priority===2?'Super high priority':priority?'High priority':'',hoverRange(e.time,finishTime),blockTypeLabel(e),e.location].filter(Boolean).join(' · ');
+ block.title=[cancelled?'Cancelled':'',e.title,priority===2?'Super high priority':priority?'High priority':'',hoverRange(e.time,finishTime),blockTypeLabel(e),e.location].filter(Boolean).join(' · ');
  block.setAttribute('aria-label',block.title);blockEvents.set(block,e);
  if(time>=0){block.classList.add('timed');frame.classList.add('timed-frame');frame.style.position='absolute';frame.style.top='calc(var(--slot) * '+p.offset+' + 1px)';
  frame.style.height='max(3px, calc(var(--slot) * '+p.span+' - 2px))';
@@ -961,11 +1016,10 @@ $('body').replaceChildren(...labels.map(time=>{
  });return tr}));
 const sample=el('span',undefined,'slot-sample');sample.setAttribute('aria-hidden','true');
 $('body').querySelector('tr:not([data-minute="-1"]) td.active')?.append(sample);
-const openArchive=new Set(Array.from($('archive').children).filter(group=>group.open).map(group=>group.dataset.category));
-$('pool').replaceChildren();$('archive').replaceChildren();
+$('pool').replaceChildren();
 const grouped=$('grouped').checked;
 const routines=data.rules.filter(r=>!r.hideFromPool&&!r.sourceTask&&r.category&&(!r.until||r.until>=week));
-const visible=orderTasks([...data.tasks.filter(t=>!t.done),...routines]);
+const visible=orderTasks([...data.tasks.filter(pendingTask),...routines]);
 const routineRows=new Set(routines);
 const schedules=new Map();
 for(const entry of [...data.events,...data.rules]){
@@ -989,25 +1043,17 @@ for(const category of grouped?orderedGroups():['All']){
  if(d){const line=el('div',undefined,'item'),name=btn(r.title,()=>editor({...r,rule:r.id,date:d}));
  line.append(name);
  const links=scheduledLinks(line,name,[r]);
- line.oncontextmenu=ev=>{
-   ev.preventDefault();const menu=$('layerMenu');
-   menu.replaceChildren(...links(),btn('Delete from task list',()=>{menu.close();r.hideFromPool=true;commit()}));showMenu(menu,ev)
- };enableOrder(line,r.id,r.title);parent.append(line)}
+ line.oncontextmenu=ev=>taskMenu(ev,links,()=>taskFromRule(r),()=>{r.hideFromPool=true;commit()});enableOrder(line,r.id,r.title);parent.append(line)}
  }
  if(grouped)$('pool').append(parent);
 }
 const finished=[...data.tasks.filter(t=>t.done).map(t=>({t})),...data.events.filter(e=>e.done).map(e=>({e})),...(data.completionLog||[]).map(log=>({log}))];
 finished.sort((a,b)=>((b.t||b.e||b.log).completedAt||'').localeCompare((a.t||a.e||a.log).completedAt||''));
-const archiveGroups=new Map();
+const completedGroup=archiveBuilder('archive');
 for(const {t,e,log} of finished){
  const record=t||e||log,source=data.tasks.find(task=>task.id===(record.task||record.sourceTask));
  const category=record.completionDetails?.category||record.category||source?.category||((e&&!source)?'Calendar blocks':categories[0]);
- let section=archiveGroups.get(category);
- if(!section){
-   section=el('details',undefined,'group');section.dataset.category=category;section.open=openArchive.has(category);
-   const heading=el('summary',category);labelColour(heading,category);section.append(heading);
-   archiveGroups.set(category,section);$('archive').append(section)
- }
+ const section=completedGroup(category);
  if(t){taskRow(t,section);continue}
  const line=el('div',undefined,'item'),name=e?btn(e.title,()=>editor(e)):el('span',log.title);
  if(record.description)name.append(el('small',record.description));
@@ -1017,10 +1063,40 @@ for(const {t,e,log} of finished){
 }
 $('completed').querySelector('summary').textContent='Completed ('+finished.length+')';
 $('completed').hidden=false;
+renderCancelled();
 $('tip').textContent=selected?'Choose a time slot to place your task. ':'Click a slot to add a block. Ctrl or Shift-click blocks to move or resize them together. Esc clears the selection.';if(selected)$('tip').append(btn('Cancel',()=>{selected=null;render()}));
 reminders.update(schedules);
 layoutWeek()}
 
+function archiveBuilder(id){
+ const parent=$(id),groups=new Map();
+ const open=new Set(Array.from(parent.children).filter(group=>group.open).map(group=>group.dataset.category));
+ parent.replaceChildren();
+ return category=>{
+   if(!groups.has(category)){
+     const section=el('details',undefined,'group');
+     section.dataset.category=category;section.open=open.has(category);
+     const heading=el('summary',category);labelColour(heading,category);section.append(heading);
+     groups.set(category,section);parent.append(section)
+   }
+   return groups.get(category)
+ }
+}
+function renderCancelled(){
+ const records=data.tasks.filter(t=>t.cancelledAt).sort((a,b)=>b.cancelledAt.localeCompare(a.cancelledAt));
+ $('cancelled').querySelector('summary').textContent='Cancelled ('+records.length+')';
+ const group=archiveBuilder('cancelledArchive');
+ for(const task of records){
+   const row=el('div',undefined,'item'),name=el('span',task.title);
+   if(task.description)name.append(el('small',task.description));
+   name.append(el('small',new Date(task.cancelledAt).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})));
+   const restore=btn('Restore',()=>restoreTask(task));
+   restore.setAttribute('aria-label','Restore '+task.title);
+   restore.title='Restore this task and its calendar blocks';
+   row.append(name,restore);
+   group(task.category||categories[0]).append(row)
+ }
+}
 function removeListTask(task){
  for(const block of [...data.events,...data.rules]){
    if(block.task!==task.id&&block.sourceTask!==task.id)continue;
@@ -1136,17 +1212,12 @@ function scheduledLinks(line,name,entries){
 }
 function taskRow(t,parent,entries){
  const line=el('div',undefined,'item'),check=input('checkbox','');check.checked=!!t.done;
- check.setAttribute('aria-label','Complete '+t.title);check.onchange=()=>{if(check.checked&&!oneOff(t)){const log={id:id(),title:t.title,task:t.id,description:t.description??'',category:t.category};stamp(log,true);(data.completionLog??=[]).push(log)}else stamp(t,check.checked);commit()};
+ check.setAttribute('aria-label','Complete '+t.title);check.onchange=()=>markListTask(t,check.checked);
  const name=btn(t.title,()=>taskEditor(t));name.title='Click to edit, drag to schedule or right-click for more options';if(t.priority){line.dataset.priority=t.priority;const mark=el('strong',t.priority===2?'!!':'!','priority-mark');mark.setAttribute('aria-label',t.priority===2?'Super high priority':'High priority');name.prepend(mark,document.createTextNode(' '))}if(t.deadline&&!t.done)name.append(el('small','Due '+new Date(t.deadline+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})));if(t.done)name.append(el('small',whenDone(t)));labelColour(line,t.category||categories[0]);const detail=t.done?(t.completionDetails?.description??t.description):t.category===recurringGroup()?t.description:'';if(detail)name.append(el('small',detail));line.append(check,name);
  if(!t.done){
    const links=scheduledLinks(line,name,entries);
    enableOrder(line,t.id,t.title,{task:t.id});
-   line.oncontextmenu=ev=>{
-     ev.preventDefault();
-     const menu=$('layerMenu');
-     menu.replaceChildren(...links(),btn('Delete from task list',()=>{menu.close();removeListTask(t)}));
-     showMenu(menu,ev)
-   }
+   line.oncontextmenu=ev=>taskMenu(ev,links,()=>t,()=>removeListTask(t))
  }
  parent.append(line)
 }
@@ -1518,7 +1589,12 @@ function repeatHint(){
 }
 mode.onchange=repeatHint;repeatHint();
 date.onchange=()=>{if(!rule&&date.value&&boxes.filter(b=>b.checked).length===1)boxes.forEach((b,i)=>b.checked=i===dow(date.value))};
-if(e.id){const actions=el('div',undefined,'row');actions.append(btn(isDone(e)?'Mark unfinished':'Mark as completed',()=>completeBlock(e)),btn('Back to task list',()=>unschedule(e)));$('fields').append(actions)}
+if(e.id){
+ const actions=el('div',undefined,'row'),cancelled=cancelledTask(e);
+ if(cancelled)actions.append(el('span','Task cancelled'),btn('Restore task',()=>restoreTask(cancelled)));
+ else actions.append(btn(isDone(e)?'Mark unfinished':'Mark as completed',()=>completeBlock(e)),btn('Back to task list',()=>unschedule(e)));
+ $('fields').append(actions)
+}
 const initial=formState($('modal'));
 $('save').onclick=()=>{const name=title.value.trim(),d=date.value,t=time.value?minutes(time.value):-1,ends=end.value?minutes(end.value):null;
 if(!name){title.focus();return}if(!time.reportValidity())return;if(!d||!Number.isFinite(t)||ends!==null&&ends<=t){alert('Choose a date and a valid time range.');return}
@@ -1649,7 +1725,7 @@ function printTaskList(output,groups,options){
  const page=el('div',undefined,'print-tasks');output.append(page);
  const stamp=options.date?' · '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
  page.append(el('h3','Task list'+stamp));const items=el('div',undefined,'print-task-items');page.append(items);
- const records=data.tasks.filter(t=>!t.done).map(t=>({...t,group:t.category||categories[0]}));
+ const records=data.tasks.filter(pendingTask).map(t=>({...t,group:t.category||categories[0]}));
  for(const rule of data.rules.filter(r=>!r.hideFromPool&&!r.sourceTask&&r.category&&(!r.until||r.until>=week)))records.push({...rule,group:rule.category});
  if(options.completed){
    for(const t of data.tasks.filter(t=>t.done))records.push({...t,...t.completionDetails,group:t.completionDetails?.category||t.category||categories[0]});
@@ -1686,11 +1762,12 @@ function printCalendar(page,start,layout,groups){
    for(const {event:e,column=0,columns=1} of arrange(list,axis)){
      const timed=e.time>=0,end=timed?(e.end??axis.edges[axis.starts.findLastIndex(t=>t<=e.time)+1]):null;
      const top=timed?anyCount+axis.position(e.time):any++,span=timed?axis.position(end)-axis.position(e.time):1;
-     const node=el('div',(blockPriority(e)===2?'!! ':blockPriority(e)?'! ':'')+e.title,'print-event '+styleOf(e)+(isDone(e)?' done':''));
+     const cancelled=cancelledTask(e);
+     const node=el('div',(cancelled?'Cancelled · ':'')+(blockPriority(e)===2?'!! ':blockPriority(e)?'! ':'')+e.title,'print-event '+styleOf(e)+(isDone(e)?' done':''));
      renderCaptions(node,e,e.time,end);if(styleOf(e)!=='dinner')labelColour(node,e.category);
      Object.assign(node.style,{top:100*top/units+'%',height:100*span/units+'%',left:(100*column/columns+1)+'%',width:(100/columns-2)+'%',zIndex:String(1+[...new Set(list.map(layer))].sort((a,b)=>a-b).indexOf(layer(e)))});
      tracks[dayIndex+1].append(node);
-     if(groups?.has(blockTypeLabel(e)))scheduled.push(days[dow(dates[dayIndex])].slice(0,3)+' '+(timed?clock(e.time)+' · ':'')+e.title)
+     if(!cancelled&&groups?.has(blockTypeLabel(e)))scheduled.push(days[dow(dates[dayIndex])].slice(0,3)+' '+(timed?clock(e.time)+' · ':'')+e.title)
    }
  });
  if(scheduled.length){
@@ -2051,6 +2128,8 @@ const actionHints={
  'Clear all calendar events':'Review clearing all weeks while keeping the task list',
  'Update a file':'Choose an older HTML file and download a new copy with the same planner data',
  'Import a copy':'Review a saved file before replacing this planner',
+ 'Cancel task':'Move to Cancelled and mark linked calendar blocks as cancelled',
+ 'Restore task':'Return this task to its group and restore its calendar blocks',
  'Mark as completed':'Record this occurrence in Completed','Mark unfinished':'Move this occurrence out of Completed',
  'Back to task list':'Remove this block from the calendar and keep the task on the list',
  'Finish whole task':'Mark the entire task as completed','Schedule':'Choose a calendar slot for this task',
@@ -2230,7 +2309,7 @@ function reminderCarousel(){
  function update(schedules){
    today=dateKey(new Date());
    items=data.tasks.filter(t=>{
-     if(t.done||!(t.reminders??includeInReminders(t.category||categories[0])))return false;
+     if(!pendingTask(t)||!(t.reminders??includeInReminders(t.category||categories[0])))return false;
      const entries=schedules.get(t.id);
      return !entries||(!nearDate(entries,today,1)&&!nearDate(entries,today,-1))
    }).sort((a,b)=>(a.addedOn||'9999').localeCompare(b.addedOn||'9999'));
